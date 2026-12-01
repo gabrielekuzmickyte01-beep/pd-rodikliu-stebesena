@@ -164,4 +164,4 @@ def render():
                      "total": "Iš viso atleista", "value": "Rodiklis (%)", "target": "Siektina reikšmė (%)", "achievement": "Įvykdymas nuo plano (%)"})
         st.dataframe(table, hide_index=True, width="stretch")
         st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Šaltinis: POLIS PP; ataskaitos pateiktos 2026 m. I–III ketvirčiams.")
-        st.caption("Kai B = 0, rodiklis neskaičiuojamas.")
+        st.caption("Jeigu ataskaitiniu laikotarpiu nebuvo atleista nė vieno pareigūno, rodiklio reikšmė neskaičiuojama.")
