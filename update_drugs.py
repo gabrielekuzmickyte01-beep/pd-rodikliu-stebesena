@@ -114,6 +114,10 @@ def main() -> None:
     latest_period = (int(latest["year"]), int(latest["month"]))
     now = datetime.now(ZoneInfo("Europe/Vilnius"))
     last_completed = (now.year, now.month - 1) if now.month > 1 else (now.year - 1, 12)
+    # Iki 8 d. dar netikriname naujausio pasibaigusio mėnesio.
+    if now.day < 8:
+        y_cut, m_cut = last_completed
+        last_completed = (y_cut, m_cut - 1) if m_cut > 1 else (y_cut - 1, 12)
     periods = list(old[["year", "month"]].drop_duplicates()
                    .sort_values(["year", "month"]).tail(2).itertuples(index=False, name=None))
     year, month = latest_period
@@ -151,6 +155,9 @@ def main() -> None:
                 b = previous.sort_values("territory").reset_index(drop=True)
                 if (a[["previous_total", "current_total"]]
                         .equals(b[["previous_total", "current_total"]])):
+                    if (year, month) == last_completed:
+                        print(f"::warning::{year}-{month:02d}: naujų duomenų nėra; laikotarpis nepublikuojamas")
+                        break
                     raise ValueError("Naujas laikotarpis visiškai kartoja ankstesnio mėnesio duomenis")
 
                 # Ar ankstesnių metų to paties mėnesio skaičiai suderinami?
