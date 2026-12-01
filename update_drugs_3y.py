@@ -136,6 +136,10 @@ def main() -> None:
     current_max = tuple(int(x) for x in old[["year", "month"]].drop_duplicates().sort_values(["year", "month"]).iloc[-1])
     now = datetime.now(ZoneInfo("Europe/Vilnius"))
     end = (now.year, now.month - 1) if now.month > 1 else (now.year - 1, 12)
+    # Iki 8 d. dar netikriname naujausio pasibaigusio mėnesio.
+    if now.day < 8:
+        y_cut, m_cut = end
+        end = (y_cut, m_cut - 1) if m_cut > 1 else (y_cut - 1, 12)
     periods = list(old[["year", "month"]].drop_duplicates().sort_values(["year", "month"]).tail(2).itertuples(index=False, name=None))
     year, month = current_max
     while (year, month) < end:
@@ -153,6 +157,9 @@ def main() -> None:
         if (year, month) > current_max:
             prev = old[(old.year == year) & (old.month == month - 1)]
             if len(prev) == 13 and candidate[["investigated_current", "registered_current"]].sort_values(by=["investigated_current", "registered_current"]).reset_index(drop=True).equals(prev[["investigated_current", "registered_current"]].sort_values(by=["investigated_current", "registered_current"]).reset_index(drop=True)):
+                if (year, month) == end:
+                    print(f"::warning::{year}-{month:02d}: naujų duomenų nėra; laikotarpis nepublikuojamas")
+                    break
                 raise ValueError(f"{year}-{month:02d}: nauja ataskaita visiškai sutampa su ankstesniu laikotarpiu")
         replacement.append(candidate)
         print(f"Patvirtinta: {year}-{month:02d}, 13 įrašų")
