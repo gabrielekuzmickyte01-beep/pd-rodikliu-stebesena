@@ -171,6 +171,10 @@ def main() -> int:
     today = datetime.now(ZoneInfo("Europe/Vilnius"))
     # Tik pasibaigę mėnesiai; stebime ir naujausius 2 jau paskelbtus mėnesius dėl pataisymų.
     end_year, end_month = (today.year, today.month - 1) if today.month > 1 else (today.year - 1, 12)
+    # Iki 8 d. dar netikriname naujausio pasibaigusio mėnesio.
+    if today.day < 8:
+        y_cut, m_cut = end_year, end_month
+        end_year, end_month = (y_cut, m_cut - 1) if m_cut > 1 else (y_cut - 1, 12)
     periods = [(int(y), int(m)) for y, m in current[["year", "month"]].drop_duplicates().sort_values(["year", "month"]).tail(2).itertuples(index=False, name=None)]
     y, m = latest_year, latest_month
     while (y, m) < (end_year, end_month):
@@ -228,6 +232,9 @@ def main() -> int:
                 )
             ]
             if identical_indicators:
+                if len(identical_indicators) == len(INDICATORS) and (year, month) == (end_year, end_month):
+                    print(f"::warning::{year}-{month:02d}: visos formos kartoja ankstesnį mėnesį; naujų duomenų nėra, laikotarpis nepublikuojamas")
+                    break
                 problems.append(
                     f"{year}-{month:02d}: {len(identical_indicators)} formų reikšmės "
                     f"identiškos ankstesniam mėnesiui: {', '.join(identical_indicators)}. "
