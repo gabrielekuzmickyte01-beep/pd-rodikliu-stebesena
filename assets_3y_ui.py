@@ -86,20 +86,29 @@ def render():
     # Mažiausios ir N/A reikšmės apačioje; teigiamos – didėjančia tvarka link viršaus.
     bars["sort_value"] = bars.value.fillna(0)
     bars = bars.sort_values(["sort_value", "territory"], ascending=[True, True])
-    positive = bars.value.notna() & (bars.value > 0)
+    valid = bars[bars.value.notna()]
+    zero = valid[valid.value == 0]
     plot = go.Figure()
     plot.add_trace(go.Bar(
-        x=bars.value.fillna(0), y=bars.territory, orientation="h",
-        marker=dict(color=bars.value.fillna(0), colorscale="Greens", showscale=False),
-        hovertext=bars.apply(tooltip, axis=1),
+        x=valid.value, y=valid.territory, orientation="h",
+        marker=dict(color=valid.value, colorscale="Greens", showscale=False),
+        hovertext=valid.apply(tooltip, axis=1),
         hovertemplate="%{hovertext}<extra></extra>",
         showlegend=False,
     ))
-    missing = bars[~positive]
+    if not zero.empty:
+        plot.add_trace(go.Scatter(
+            x=[0] * len(zero), y=zero.territory, mode="markers+text",
+            marker=dict(color="#287b59", size=9), text=["0 %"] * len(zero),
+            textposition="middle right", hovertext=zero.apply(tooltip, axis=1),
+            hovertemplate="%{hovertext}<extra></extra>", showlegend=False,
+        ))
+    missing = bars[bars.value.isna()]
     if not missing.empty:
         plot.add_trace(go.Scatter(
-            x=[0] * len(missing), y=missing.territory, mode="markers",
-            marker=dict(color="#b8b8b8", size=9),
+            x=[0] * len(missing), y=missing.territory, mode="markers+text",
+            text=["Neskaičiuojama"] * len(missing), textposition="middle right",
+            marker=dict(color="#777777", size=9, symbol="x"),
             hovertext=missing.apply(tooltip, axis=1),
             hovertemplate="%{hovertext}<extra></extra>",
             showlegend=False,
@@ -115,7 +124,7 @@ def render():
     )
     plot.update_xaxes(rangemode="tozero")
     st.plotly_chart(plot, width="stretch", theme=None, config={"displaylogo": False})
-    st.caption("Žalias gradientas – apskaičiuoti rodikliai; pilkas taškas – 0 % arba neskaičiuojama (B + C = 0). Oranžinė punktyrinė linija – oficialus bendras Policijos sistemos rodiklis. Užvedus pelę pateikiami A, B ir C skaičiai.")
+    st.caption("Žalias gradientas – apskaičiuoti rodikliai; žalias taškas – 0 %; pilkas kryželis – neskaičiuojama (B + C = 0). Oranžinė punktyrinė linija – oficialus bendras Policijos sistemos rodiklis. Užvedus pelę pateikiami A, B ir C skaičiai.")
 
     st.subheader(f"Istorinė rodiklio dinamika – {territory}")
     st.caption("Lyginami tų pačių mėnesių kaupiamieji laikotarpiai. Istorijoje rodomi visi turimi mėnesiai, nepriklausomai nuo viršuje pasirinkto mėnesio.")
