@@ -23,5 +23,7 @@ jobs:
           python-version: "3.11"
       - name: Install audit dependency
         run: python -m pip install "PyYAML>=6,<7"
+      - name: Test historical gap detection
+        run: python -m unittest -v test_ird_periods
       - name: Audit coverage and data
         run: python audit_ird.py
