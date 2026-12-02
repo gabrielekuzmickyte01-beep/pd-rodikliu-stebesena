@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+from ird_headers import check_drug_header
 from ird_periods import periods_to_check
 from ird_excel import clean_numbers, read_ird_excel
 import requests
@@ -61,6 +62,7 @@ def numbers(raw: pd.DataFrame, mapping: dict[int, int], official: int, mask: pd.
 
 def read_report(content: bytes, page: int, earlier: int, later: int) -> pd.DataFrame:
     raw = raw_excel(content)
+    check_drug_header(raw, page, later)
     mapping = numbered_columns(raw, page, earlier, later)
     names = raw.iloc[:, 0].astype("string").str.replace(r"\s+", " ", regex=True).str.strip().replace({"Polic. įstaigos": "Policijos sistemos"})
     mask = names.isin(TERRITORIES)
