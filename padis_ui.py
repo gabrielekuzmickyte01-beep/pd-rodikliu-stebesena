@@ -78,7 +78,7 @@ def render():
     with st.expander("Peržiūrėti duomenis ir skaičiavimo metodiką"):
         table=period[["territory","registered","total","value","target","achievement"]].rename(columns={"territory":"Policijos įstaiga","registered":"Tinkamai ir laiku perduota į PADIS","total":"Iš viso nuvežta TP","value":"Rodiklis (%)","target":"Siektina reikšmė (%)","achievement":"Įvykdymas nuo plano (%)"})
         st.dataframe(table.round(2),hide_index=True,use_container_width=True)
-        st.caption("Rodiklis = tinkamai ir laiku į PADIS perduotų transporto priemonių skaičius / visų sulaikytų ir priverstinai nuvežtų transporto priemonių skaičius × 100. Duomenys kaupiami nuo metų pradžios. Šaltinis: PADIS, koordinatorių ataskaitos ir monitoringas.")
+        st.caption("Rodiklis = tinkamai ir laiku į PADIS perduotų transporto priemonių skaičius / visų sulaikytų ir priverstinai nuvežtų transporto priemonių skaičius × 100. Duomenys kaupiami nuo metų pradžios.")
         sums=period[period.territory!=SYSTEM][["registered","total"]].sum()
         if system.registered!=sums.registered or system.total!=sums.total:
             st.caption("Policijos sistemos reikšmė pateikta pagal koordinatorių duomenis; apskričių sumos nuo jos skiriasi.")
