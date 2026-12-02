@@ -1,0 +1,27 @@
+name: IRD rodiklių automatinis auditas
+on:
+  schedule:
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - "**.py"
+      - "**.csv"
+      - ".github/workflows/**"
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audit dependency
+        run: python -m pip install "PyYAML>=6,<7"
+      - name: Audit coverage and data
+        run: python audit_ird.py
