@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: irdupdater
+  group: ird-data-writer
   cancel-in-progress: false
 
 jobs:
@@ -37,7 +37,12 @@ jobs:
 
       - name: Įrašyti atnaujintus duomenis
         run: |
-          if git diff --quiet -- pd_rodikliai.csv; then
+          python ird_provenance.py pd_rodikliai.csv
+          git add -- pd_rodikliai.csv
+          for dir in ird_archive ird_change_log; do
+            if [ -d "$dir" ]; then git add -- "$dir"; fi
+          done
+          if git diff --cached --quiet; then
             echo "CSV nepasikeitė"
             exit 0
           fi
