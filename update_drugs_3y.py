@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+from ird_excel import clean_numbers, read_ird_excel
 import requests
 
 from update_ird import get_report_excel
@@ -27,7 +28,7 @@ def raw_excel(content: bytes) -> pd.DataFrame:
         engine = "openpyxl"
     else:
         raise ValueError("IRD atsiuntė ne Excel failą")
-    return pd.read_excel(io.BytesIO(content), header=None, engine=engine)
+    return read_ird_excel(content, engine)
 
 
 def numbered_columns(raw: pd.DataFrame, page: int, earlier: int, later: int) -> dict[int, int]:
@@ -54,11 +55,7 @@ def numbered_columns(raw: pd.DataFrame, page: int, earlier: int, later: int) -> 
 
 def numbers(raw: pd.DataFrame, mapping: dict[int, int], official: int, mask: pd.Series) -> pd.Series:
     raw_values = raw.loc[mask, mapping[official]].reset_index(drop=True)
-    cleaned = raw_values.astype("string").str.replace("\u00a0", " ", regex=False).str.strip().replace("", pd.NA)
-    converted = pd.to_numeric(cleaned, errors="coerce")
-    if (cleaned.notna() & converted.isna()).any():
-        raise ValueError(f"Ne skaitinė reikšmė IRD {official} stulpelyje")
-    return converted.fillna(0).astype(float)
+    return clean_numbers(raw_values, f'IRD {official} stulpelis')
 
 
 def read_report(content: bytes, page: int, earlier: int, later: int) -> pd.DataFrame:
