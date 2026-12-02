@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+from ird_provenance import archive_report
 from ird_headers import check_percent_header, check_duration_header
 from ird_periods import periods_to_check
 from ird_excel import clean_numbers, read_ird_excel
@@ -151,6 +152,7 @@ def get_report_excel(session: requests.Session, year: int, month: int, form_name
     download.raise_for_status()
     if len(download.content) > 15_000_000:
         raise ValueError("Netikėtai didelis Excel failas")
+    archive_report(download.content, year, month, form_name, page, listing.url, report.url, download.url)
     return download.content
 
 
