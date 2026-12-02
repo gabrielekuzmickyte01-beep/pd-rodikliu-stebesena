@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: narkotiku-triju-metu-rodiklis
+  group: ird-data-writer
   cancel-in-progress: false
 
 jobs:
@@ -31,7 +31,12 @@ jobs:
         run: python update_drugs_3y.py
       - name: Išsaugoti CSV pakeitimus
         run: |
-          if git diff --quiet -- narkotiku_3_metu_istyrimas.csv; then
+          python ird_provenance.py narkotiku_3_metu_istyrimas.csv
+          git add -- narkotiku_3_metu_istyrimas.csv
+          for dir in ird_archive ird_change_log; do
+            if [ -d "$dir" ]; then git add -- "$dir"; fi
+          done
+          if git diff --cached --quiet; then
             echo "Patikrinta – pokyčių nėra"
             exit 0
           fi
