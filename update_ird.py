@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+from ird_excel import clean_numbers, read_ird_excel
 import requests
 from bs4 import BeautifulSoup
 
@@ -34,12 +35,7 @@ COUNTIES = {"Alytaus aps.", "Kauno aps.", "Klaipėdos aps.", "Marijampolės aps.
 
 
 def clean_number(series: pd.Series, *, file_label: str) -> pd.Series:
-    cleaned = series.astype("string").str.replace("\u00a0", " ", regex=False).str.strip().replace("", pd.NA)
-    converted = pd.to_numeric(cleaned, errors="coerce")
-    bad = cleaned.notna() & converted.isna()
-    if bad.any():
-        raise ValueError(f"{file_label}: ne skaitinė reikšmė: {cleaned[bad].iloc[0]!r}")
-    return converted.fillna(0).astype(float)
+    return clean_numbers(series, file_label)
 
 
 def parse_excel(content: bytes, indicator: str, year: int, month: int) -> pd.DataFrame:
@@ -49,7 +45,7 @@ def parse_excel(content: bytes, indicator: str, year: int, month: int) -> pd.Dat
         engine = "openpyxl"
     else:
         raise ValueError("IRD atsiuntė ne Excel failą")
-    raw = pd.read_excel(io.BytesIO(content), header=None, engine=engine)
+    raw = read_ird_excel(content, engine)
     if indicator == "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis":
         if raw.shape[0] < 10 or raw.shape[1] < 8:
             raise ValueError("Netikėta TYR-TRUK lentelės struktūra")
