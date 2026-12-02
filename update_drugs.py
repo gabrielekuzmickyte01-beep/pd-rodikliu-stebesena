@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+from ird_excel import clean_numbers, read_ird_excel
 import requests
 
 from update_ird import get_report_excel
@@ -28,15 +29,7 @@ ARTICLE_TITLES = ("260", "260", "261")
 
 
 def number(series: pd.Series, label: str) -> pd.Series:
-    values = (series.astype("string")
-              .str.replace("\u00a0", " ", regex=False)
-              .str.replace(r"\s+", " ", regex=True).str.strip()
-              .replace("", pd.NA))
-    converted = pd.to_numeric(values, errors="coerce")
-    invalid = values.notna() & converted.isna()
-    if invalid.any():
-        raise ValueError(f"{label}: neteisingas skaičius {values[invalid].iloc[0]!r}")
-    return converted.fillna(0).astype(float)
+    return clean_numbers(series, label)
 
 
 def parse_report(content: bytes, year: int, month: int) -> pd.DataFrame:
@@ -46,7 +39,7 @@ def parse_report(content: bytes, year: int, month: int) -> pd.DataFrame:
         engine = "openpyxl"
     else:
         raise ValueError("Neatpažintas Excel failo formatas")
-    raw = pd.read_excel(io.BytesIO(content), header=None, engine=engine)
+    raw = read_ird_excel(content, engine)
     if raw.shape[0] < 14 or raw.shape[1] < 12:
         raise ValueError("Pasikeitė EK-ITĮ 12 puslapio struktūra")
 
