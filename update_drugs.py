@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+from ird_headers import check_drug_header
 from ird_periods import periods_to_check
 from ird_excel import clean_numbers, read_ird_excel
 import requests
@@ -44,6 +45,7 @@ def parse_report(content: bytes, year: int, month: int) -> pd.DataFrame:
     if raw.shape[0] < 14 or raw.shape[1] < 12:
         raise ValueError("Pasikeitė EK-ITĮ 12 puslapio struktūra")
 
+    check_drug_header(raw, 12, year)
     # 0-based stulpeliai 6–11; tikriname metus ir BK straipsnius.
     for n, (prev_col, current_col) in enumerate(PAIRS):
         header = str(raw.iloc[5, prev_col]).replace(" ", "").lower()
