@@ -47,6 +47,44 @@ from fm1_ui import INDICATOR as FM1_INDICATOR, render as render_fm1
 
 indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUGS_3Y_INDICATOR, ASSETS_3Y_INDICATOR] + list(RESPONSE_INDICATORS.values()) + [DISMISSALS_INDICATOR, NEBLAIVUS_INDICATOR, PADIS_INDICATOR, FM1_INDICATOR]
 indicator = st.selectbox("Stebimas rodiklis", indicators, index=indicators.index("Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis") if "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" in indicators else 0)
+
+# IRD status is tied to the exact CSV bytes; never infer update times from file mtime.
+def show_ird_status(dataset, selected_indicator):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    import hashlib
+    import json
+    root = Path(__file__).resolve().parent
+    status_path = root / "ird_status" / (Path(dataset).stem + ".json")
+    try:
+        status = json.loads(status_path.read_text(encoding="utf-8"))
+        digest = hashlib.sha256((root / dataset).read_bytes()).hexdigest()
+        if status["sha256"] != digest or status["dataset"] != dataset:
+            raise ValueError("CSV versija neatitinka būsenos įrašo")
+        entry = status["indicators"].get(selected_indicator, status["indicators"].get(dataset))
+        if entry is None:
+            raise ValueError("Nėra rodiklio būsenos")
+        def format_date(value):
+            if not value:
+                return "dar neužregistruota"
+            return datetime.fromisoformat(value).astimezone(ZoneInfo("Europe/Vilnius")).strftime("%Y-%m-%d %H:%M")
+        st.caption(
+            f"Naujausias turimas laikotarpis: {entry['latest_period']} · "
+            f"Paskutinis sėkmingas atnaujinimo programos paleidimas: {format_date(status['last_successful_run_utc'])} · "
+            f"Paskutinis užregistruotas rodiklio duomenų pakeitimas: {format_date(entry['last_data_change_utc'])}"
+        )
+    except (OSError, ValueError, KeyError, TypeError):
+        st.caption("Automatinio atnaujinimo būsena šiai duomenų versijai dar neužregistruota.")
+
+ird_datasets = {
+    **{name: "pd_rodikliai.csv" for name in df["indicator"].drop_duplicates()},
+    DRUGS_INDICATOR: "narkotiku_rodiklis.csv",
+    DRUGS_3Y_INDICATOR: "narkotiku_3_metu_istyrimas.csv",
+    ASSETS_3Y_INDICATOR: "turto_3_metu_istyrimas.csv",
+}
+if indicator in ird_datasets:
+    show_ird_status(ird_datasets[indicator], indicator)
+
 if indicator == DRUGS_INDICATOR:
     render_drugs()
     st.stop()
