@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+from ird_headers import check_percent_header, check_duration_header
 from ird_periods import periods_to_check
 from ird_excel import clean_numbers, read_ird_excel
 import requests
@@ -52,6 +53,7 @@ def parse_excel(content: bytes, indicator: str, year: int, month: int) -> pd.Dat
             raise ValueError("Netikėta TYR-TRUK lentelės struktūra")
         if int(pd.to_numeric(raw.iloc[5, 3], errors="coerce")) != year:
             raise ValueError("TYR-TRUK metų antraštė nesutampa")
+        check_duration_header(raw, year)
         selected = {"value": 3, "change_days": 4, "case_count": 7}
         unit = "dienos"
     else:
@@ -67,6 +69,7 @@ def parse_excel(content: bytes, indicator: str, year: int, month: int) -> pd.Dat
         # dėl kurių sprendimai priimti ataskaitiniu laikotarpiu.
         # Oficiali IRD numeracija: EK-ITĮ 18 psl. 11 stulpelis,
         # EK-ITĮ 98 psl. 13 stulpelis, EL-ERDVĖ-ITĮ 1 psl. 12 stulpelis.
+        check_percent_header(raw, INDICATORS[indicator][1], year, groups, header_row)
         selected = {}
         for metric, cols in groups.items():
             matching = [c for c in cols if str(raw.iloc[header_row, c]).strip().replace(".0", "") == str(year)]
