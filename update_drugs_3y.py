@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+from ird_periods import periods_to_check
 from ird_excel import clean_numbers, read_ird_excel
 import requests
 
@@ -137,12 +138,7 @@ def main() -> None:
     if now.day < 8:
         y_cut, m_cut = end
         end = (y_cut, m_cut - 1) if m_cut > 1 else (y_cut - 1, 12)
-    periods = list(old[["year", "month"]].drop_duplicates().sort_values(["year", "month"]).tail(2).itertuples(index=False, name=None))
-    year, month = current_max
-    while (year, month) < end:
-        year, month = (year + 1, 1) if month == 12 else (year, month + 1)
-        periods.append((year, month))
-    periods = sorted(set(periods))
+    periods = periods_to_check(old[['year','month']].itertuples(index=False,name=None), end)
     session = requests.Session()
     session.headers["User-Agent"] = "Policijos-veiklos-IRD-prototipas/1.0"
     replacement = []
@@ -151,7 +147,7 @@ def main() -> None:
         validate(candidate)
         if len(candidate) != 13:
             raise ValueError(f"{year}-{month:02d}: ne 13 duomenų eilučių")
-        if (year, month) > current_max:
+        if not ((old.year == year) & (old.month == month)).any():
             prev = old[(old.year == year) & (old.month == month - 1)]
             if len(prev) == 13 and candidate[["investigated_current", "registered_current"]].sort_values(by=["investigated_current", "registered_current"]).reset_index(drop=True).equals(prev[["investigated_current", "registered_current"]].sort_values(by=["investigated_current", "registered_current"]).reset_index(drop=True)):
                 if (year, month) == end:
