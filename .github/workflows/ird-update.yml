@@ -38,8 +38,9 @@ jobs:
       - name: Įrašyti atnaujintus duomenis
         run: |
           python ird_provenance.py pd_rodikliai.csv
+          python ird_status.py pd_rodikliai.csv
           git add -- pd_rodikliai.csv
-          for dir in ird_archive ird_change_log; do
+          for dir in ird_archive ird_change_log ird_status; do
             if [ -d "$dir" ]; then git add -- "$dir"; fi
           done
           if git diff --cached --quiet; then
