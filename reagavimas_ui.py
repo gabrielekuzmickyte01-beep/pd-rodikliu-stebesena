@@ -26,12 +26,17 @@ def load_response(file_version):
         raise ValueError("Trūksta privalomų reikšmių")
     if set(data.category) != {"A", "B"}:
         raise ValueError("Neteisingos kategorijos")
-    expected_periods = {(y, q, c) for y, n in [(2024,4),(2025,4),(2026,3)] for q in range(1,n+1) for c in ("A","B")}
+    if data.empty or not data.quarter.isin([1, 2, 3, 4]).all() or not (data.year >= 2024).all() or not (data.year % 1 == 0).all():
+        raise ValueError("Neteisingi metai arba ketvirčiai")
+    last_year, last_quarter = max(map(tuple, data[["year","quarter"]].to_numpy()))
+    expected_periods = {(y, q, c) for y in range(2024, int(last_year)+1)
+                        for q in range(1, (int(last_quarter) if y == last_year else 4)+1)
+                        for c in ("A","B")}
     observed_periods = set(map(tuple, data[["year","quarter","category"]].drop_duplicates().to_numpy()))
     if observed_periods != expected_periods:
-        raise ValueError("Neteisingi laikotarpiai")
-    territories = set(data.territory)
-    if len(territories) != 11 or TOTAL not in territories:
+        raise ValueError("Trūksta ketvirčių arba A / B kategorijos duomenų")
+    territories = {x + " aps. VPK" for x in ["Alytaus", "Kauno", "Klaipėdos", "Marijampolės", "Panevėžio", "Šiaulių", "Tauragės", "Telšių", "Utenos", "Vilniaus"]} | {TOTAL}
+    if set(data.territory) != territories:
         raise ValueError("Tikėtasi 10 apskričių ir Policijos sistemos")
     for _, part in data.groupby(["year","quarter","category"]):
         if len(part) != 11 or set(part.territory) != territories:
