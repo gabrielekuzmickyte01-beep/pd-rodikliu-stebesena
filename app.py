@@ -42,8 +42,9 @@ from reagavimas_ui import INDICATORS as RESPONSE_INDICATORS, render as render_re
 from atleidimai_ui import INDICATOR as DISMISSALS_INDICATOR, render as render_dismissals
 
 from neblaivus_ui import INDICATOR as NEBLAIVUS_INDICATOR, render as render_neblaivus
+from padis_ui import INDICATOR as PADIS_INDICATOR, render as render_padis
 
-indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUGS_3Y_INDICATOR, ASSETS_3Y_INDICATOR] + list(RESPONSE_INDICATORS.values()) + [DISMISSALS_INDICATOR, NEBLAIVUS_INDICATOR]
+indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUGS_3Y_INDICATOR, ASSETS_3Y_INDICATOR] + list(RESPONSE_INDICATORS.values()) + [DISMISSALS_INDICATOR, NEBLAIVUS_INDICATOR, PADIS_INDICATOR]
 indicator = st.selectbox("Stebimas rodiklis", indicators, index=indicators.index("Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis") if "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" in indicators else 0)
 if indicator == DRUGS_INDICATOR:
     render_drugs()
@@ -63,6 +64,9 @@ if indicator == DISMISSALS_INDICATOR:
     st.stop()
 if indicator == NEBLAIVUS_INDICATOR:
     render_neblaivus()
+    st.stop()
+if indicator == PADIS_INDICATOR:
+    render_padis()
     st.stop()
 subset = df.loc[df["indicator"] == indicator].copy()
 
