@@ -13,5 +13,6 @@ Puslapis naudoja kartu pateiktą `pd_rodikliai.csv` ir viešų IRD ataskaitų du
 
 - Ataskaitinių mėnesių skaičiai yra kaupiamieji nuo metų pradžios.
 - `Visa Lietuva` reiškia bendrą policijos įstaigų eilutę, ne visų ikiteisminio tyrimo įstaigų sumą.
-- Nėra įdiegto automatinio IRD ataskaitų tikrinimo. Tam reikės atskiro suplanuoto duomenų atnaujinimo proceso ir tikrinimo pagal tikrą ataskaitinį laikotarpį.
+- Septyniems IRD rodikliams sukonfigūruotos keturios kasdienės atnaujinimo užduotys: `ird-update.yml`, `drugs-update.yml`, `drugs-3y-update.yml`, `assets-3y-update.yml`. Konfigūracija nėra patvirtinimas, kad visi būsimi šaltiniai bus nuskaityti teisingai.
+- `ird-audit.yml` kasdien ir pasikeitus projekto failams vykdo tik skaitymui skirtą `audit_ird.py`: tikrina rodiklių klasifikavimą, atnaujinimo užduotis, teritorijas, mėnesių pilnumą ir trijų atskirų CSV formules. Aktualumo patikrai taikomas atidėjimas iki mėnesio 15 d. imtinai. Auditas netikrina originalių IRD ataskaitų turinio ir nekeičia duomenų.
 - Kol kas nepatvirtinta visų šaltinių struktūros ir laikotarpių audito ataskaita; prototipas nėra oficialus PD rodiklių publikavimo kanalas.
