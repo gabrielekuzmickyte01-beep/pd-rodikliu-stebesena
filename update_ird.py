@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+from ird_periods import periods_to_check
 from ird_excel import clean_numbers, read_ird_excel
 import requests
 from bs4 import BeautifulSoup
@@ -171,14 +172,7 @@ def main() -> int:
     if today.day < 8:
         y_cut, m_cut = end_year, end_month
         end_year, end_month = (y_cut, m_cut - 1) if m_cut > 1 else (y_cut - 1, 12)
-    periods = [(int(y), int(m)) for y, m in current[["year", "month"]].drop_duplicates().sort_values(["year", "month"]).tail(2).itertuples(index=False, name=None)]
-    y, m = latest_year, latest_month
-    while (y, m) < (end_year, end_month):
-        m += 1
-        if m == 13:
-            y, m = y + 1, 1
-        periods.append((y, m))
-    periods = sorted(set(periods))
+    periods = periods_to_check(current[['year','month']].itertuples(index=False,name=None), (end_year,end_month))
     if not periods:
         print("Nėra praėjusių mėnesių tikrinimui")
         return 0
@@ -204,7 +198,7 @@ def main() -> int:
             continue
         updated_period = pd.concat(candidate, ignore_index=True)
         if updated_period.duplicated(KEYS).any() or len(updated_period) != 52:
-            problems.append(f"{year}-{month:02d}: įrašų dublikatai / ne 44")
+            problems.append(f"{year}-{month:02d}: įrašų dublikatai / ne 52")
             continue
         # Naujiems laikotarpiams taikoma konservatyvi kiekvienos formos patikra.
         # Jei bent vienos formos reikšmės 11 teritorijų visiškai sutampa su
@@ -238,6 +232,8 @@ def main() -> int:
                 )
                 continue
         candidate_updates.append(updated_period)
+    if problems:
+        raise RuntimeError('Patikra nepavyko, CSV nepakeistas: ' + '; '.join(problems))
     if candidate_updates:
         replacements = pd.concat(candidate_updates, ignore_index=True)
         keys_to_replace = set(map(tuple, replacements[KEYS].itertuples(index=False, name=None)))
