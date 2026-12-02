@@ -36,8 +36,9 @@ jobs:
       - name: Išsaugoti CSV pakeitimus
         run: |
           python ird_provenance.py narkotiku_rodiklis.csv
+          python ird_status.py narkotiku_rodiklis.csv
           git add -- narkotiku_rodiklis.csv
-          for dir in ird_archive ird_change_log; do
+          for dir in ird_archive ird_change_log ird_status; do
             if [ -d "$dir" ]; then git add -- "$dir"; fi
           done
           if git diff --cached --quiet; then
