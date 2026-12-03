@@ -1,0 +1,39 @@
+{
+  "timestamp_utc": "2026-12-03T07:32:16.834100+00:00",
+  "dataset": "pd_rodikliai.csv",
+  "run_id": "47058649161",
+  "run_attempt": "1",
+  "base_commit": "0e84e3b4d72f3232ee40a5e6373af93b1426cf6e",
+  "changes": [
+    {
+      "key": {
+        "indicator": "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis",
+        "year": "2026",
+        "month": "10",
+        "territory": "Telšių aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "change_days": {
+          "old": "18.90000000000001",
+          "new": "18.900000000000006"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis",
+        "year": "2026",
+        "month": "9",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "change_days": {
+          "old": "-20.429999999999996",
+          "new": "-20.429999999999993"
+        }
+      }
+    }
+  ]
+}

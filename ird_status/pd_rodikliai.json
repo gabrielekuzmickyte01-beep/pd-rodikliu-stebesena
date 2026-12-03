@@ -1,0 +1,24 @@
+{
+  "dataset": "pd_rodikliai.csv",
+  "sha256": "649287449b1197cf40435b731ab51bd3193f684f9c8e2ae4990003dcd6d2ea0f",
+  "last_successful_run_utc": "2026-12-03T07:32:16.865339+00:00",
+  "run_id": "47058649161",
+  "indicators": {
+    "Ištirtų nusikalstamų veikų, padarytų elektroninėje erdvėje, dalis": {
+      "latest_period": "2026-10",
+      "last_data_change_utc": null
+    },
+    "Nusikalstamos veikos, kurių metu nuo fizinio ar seksualinio smurto nukentėjo vaikai": {
+      "latest_period": "2026-10",
+      "last_data_change_utc": null
+    },
+    "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis": {
+      "latest_period": "2026-10",
+      "last_data_change_utc": null
+    },
+    "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis": {
+      "latest_period": "2026-10",
+      "last_data_change_utc": "2026-12-03T07:32:16.865339+00:00"
+    }
+  }
+}
