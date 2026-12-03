@@ -24,7 +24,7 @@ def rows(path):
         return list(csv.DictReader(f))
 
 # Explicit inventory: every menu module must be classified, not just known IRD jobs.
-MANUAL = {"reagavimas_ui","atleidimai_ui","neblaivus_ui","padis_ui","fm1_ui"}
+MANUAL = {"reagavimas_ui","atleidimai_ui","neblaivus_ui","padis_ui","fm1_ui","fizinio_pasirengimo_ui"}
 AUTOMATIC = {
     "drugs_ui": ("narkotiku_rodiklis.csv","update_drugs.py","drugs-update.yml"),
     "drugs_3y_ui": ("narkotiku_3_metu_istyrimas.csv","update_drugs_3y.py","drugs-3y-update.yml"),
