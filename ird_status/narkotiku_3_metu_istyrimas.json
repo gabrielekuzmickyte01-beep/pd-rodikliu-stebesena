@@ -1,0 +1,12 @@
+{
+  "dataset": "narkotiku_3_metu_istyrimas.csv",
+  "sha256": "895a9d865ae9f3395bea37ad92c64e6c7211e74807c520dba7ab1a91ba4c9c2c",
+  "last_successful_run_utc": "2026-12-03T07:56:59.000220+00:00",
+  "run_id": "47062107428",
+  "indicators": {
+    "narkotiku_3_metu_istyrimas.csv": {
+      "latest_period": "2026-10",
+      "last_data_change_utc": null
+    }
+  }
+}
