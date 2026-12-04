@@ -11,6 +11,7 @@ permissions:
 concurrency:
   group: ird-data-writer
   cancel-in-progress: false
+  queue: max
 
 jobs:
   update:
@@ -19,6 +20,8 @@ jobs:
     steps:
       - name: Atsisiųsti saugyklą
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
       - name: Paruošti Python
         uses: actions/setup-python@v6
         with:
