@@ -44,8 +44,9 @@ from atleidimai_ui import INDICATOR as DISMISSALS_INDICATOR, render as render_di
 from neblaivus_ui import INDICATOR as NEBLAIVUS_INDICATOR, render as render_neblaivus
 from padis_ui import INDICATOR as PADIS_INDICATOR, render as render_padis
 from fm1_ui import INDICATOR as FM1_INDICATOR, render as render_fm1
+from fizinio_pasirengimo_ui import INDICATOR as FITNESS_INDICATOR, render as render_fitness
 
-indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUGS_3Y_INDICATOR, ASSETS_3Y_INDICATOR] + list(RESPONSE_INDICATORS.values()) + [DISMISSALS_INDICATOR, NEBLAIVUS_INDICATOR, PADIS_INDICATOR, FM1_INDICATOR]
+indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUGS_3Y_INDICATOR, ASSETS_3Y_INDICATOR] + list(RESPONSE_INDICATORS.values()) + [DISMISSALS_INDICATOR, NEBLAIVUS_INDICATOR, PADIS_INDICATOR, FM1_INDICATOR, FITNESS_INDICATOR]
 indicator = st.selectbox("Stebimas rodiklis", indicators, index=indicators.index("Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis") if "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" in indicators else 0)
 
 # IRD status is tied to the exact CSV bytes; never infer update times from file mtime.
@@ -109,6 +110,9 @@ if indicator == PADIS_INDICATOR:
     st.stop()
 if indicator == FM1_INDICATOR:
     render_fm1()
+    st.stop()
+if indicator == FITNESS_INDICATOR:
+    render_fitness()
     st.stop()
 subset = df.loc[df["indicator"] == indicator].copy()
 
