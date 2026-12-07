@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - app.py
+      - audit_ird.py
       - drugs_ui.py
       - update_drugs.py
       - update_ird.py
@@ -25,28 +26,51 @@ jobs:
         with:
           python-version: "3.11"
       - name: Bibliotekos
-        run: python -m pip install -r requirements.txt -r updater-requirements.txt
+        run: python -m pip install -r requirements.txt -r updater-requirements.txt "PyYAML>=6,<7"
       - name: Python sintaksės patikra
         run: python -m py_compile app.py drugs_ui.py update_drugs.py update_ird.py
       - name: CSV ir formulės patikra
         run: |
           python - <<'PY'
           import pandas as pd
+          from audit_ird import COUNTIES, START, literal, months
           from drugs_ui import load_drugs, CSV
+
+          expected_territories = COUNTIES | {"Visa Lietuva"}
+          minimum_end = (2026, 10)  # Keep the known historical baseline; accept later complete months.
+
+          def check_coverage(data, label):
+              groups = data.groupby(["year", "month"], dropna=False)["territory"]
+              periods = set(groups.groups)
+              assert periods, f"{label}: nėra duomenų"
+              for (year, month), territories in groups:
+                  assert (pd.notna(year) and pd.notna(month)
+                          and year == int(year) and month == int(month) and 1 <= month <= 12), (
+                      f"{label}: netinkamas laikotarpis {(year, month)}"
+                  )
+                  assert len(territories) == len(expected_territories) and set(territories) == expected_territories, (
+                      f"{label}: netinkama teritorijų aprėptis {(year, month)}"
+                  )
+              expected_periods = set(months(START, max(minimum_end, max(periods))))
+              assert periods == expected_periods, (
+                  f"{label}: trūksta {sorted(expected_periods - periods)}; "
+                  f"pertekliniai {sorted(periods - expected_periods)}"
+              )
+
           stat = CSV.stat()
           df = load_drugs((stat.st_mtime_ns, stat.st_size))
-          assert len(df) == 390
-          assert set(df.year) == {2024, 2025, 2026}
-          assert set(df.month) == set(range(1, 11))
+          check_coverage(df, "Narkotinių veikų rodiklis")
           assert df.growth_percent.isna().sum() >= 1
-          assert (df.groupby(["year", "month"])["territory"].nunique() == 13).all()
           r = df[(df.year == 2026) & (df.month == 10) & (df.territory == "Visa Lietuva")].iloc[0]
           assert (r.previous_total, r.current_total, r.growth_percent) == (640, 781, 22.03)
+
           main = pd.read_csv("pd_rodikliai.csv")
-          assert len(main) == 1768
-          assert (main.groupby(["indicator", "year", "month"])["territory"].nunique() == 13).all()
-          slsn = main[(main.indicator == "Sunkūs ir labai sunkūs nusikaltimai") & (main.year == 2026) & (main.month == 9)]
+          assert set(main.indicator) == set(literal("update_ird.py", "INDICATORS")), "Netinkamas IRD rodiklių sąrašas"
+          for indicator, data in main.groupby("indicator"):
+              check_coverage(data, indicator)
+          slsn = main[(main.indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis")
+                      & (main.year == 2026) & (main.month == 9)]
           whole = slsn[slsn.territory == "Visa Lietuva"].iloc[0]
           assert (whole.registered, whole.investigated, whole.remaining, whole.value) == (1496, 831, 15, 55.0)
-          print("Abu CSV turi 13 įstaigų / teritorijų ir nacionaliniai rodikliai nepadvigubinti")
+          print("Visų serijų mėnesiai nuoseklūs, po 13 teritorijų; nacionalinės kontrolinės reikšmės sutampa.")
           PY
