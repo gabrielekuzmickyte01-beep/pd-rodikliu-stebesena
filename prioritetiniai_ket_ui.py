@@ -118,58 +118,68 @@ def hover_data(part, year, axis):
     return part[cols].to_numpy(), hover
 
 
-def comparison(d):
-    fig = go.Figure()
-    periods = sorted(set(zip(d["Metai"], d["Ketvirtis"])), reverse=True)
-    settings, buttons = [], []
-    for i, (year, q) in enumerate(periods):
-        part = d[(d["Metai"] == year) & (d["Ketvirtis"] == q)].sort_values(VALUE, ascending=False).reset_index(drop=True)
-        n = len(part)
-        colors = sample_colorscale("Greens", [float(x) for x in np.linspace(.98, .05, n)])
-        data, hover = hover_data(part, year, "x")
-        fig.add_trace(go.Bar(x=part[VALUE], y=list(range(n)), orientation="h",
-                             marker_color=colors, width=.82, customdata=data,
-                             hovertemplate=hover, visible=i == 0))
-        shapes, labels = [], []
-        if year < 2026:
-            title = "Išaiškintų prioritetinių KET pažeidimų dalis"
-            axis_title, suffix, xrange = "Rodiklio reikšmė (proc.)", " %", [0, 100]
-            plan = part[PLAN].iloc[0]
-            shapes.append(dict(type="line", xref="x", yref="paper", x0=plan, x1=plan, y0=0, y1=1,
+def comparison(period):
+    year = int(period["Metai"].iloc[0])
+    q = int(period["Ketvirtis"].iloc[0])
+    part = period.sort_values(VALUE, ascending=False).reset_index(drop=True)
+    n = len(part)
+    colors = sample_colorscale("Greens", [float(x) for x in np.linspace(.98, .05, n)])
+    data, hover = hover_data(part, year, "x")
+    fig = go.Figure(go.Bar(x=part[VALUE], y=list(range(n)), orientation="h",
+                           marker_color=colors, width=.82, customdata=data,
+                           hovertemplate=hover))
+    shapes, labels = [], []
+    if year < 2026:
+        title = "Išaiškintų prioritetinių KET pažeidimų dalis"
+        axis_title, suffix, xrange = "Rodiklio reikšmė (proc.)", " %", [0, 100]
+        plan = part[PLAN].iloc[0]
+        shapes.append(dict(type="line", xref="x", yref="paper", x0=plan, x1=plan, y0=0, y1=1,
+                           line=dict(color=RED, width=2, dash="dash")))
+        labels.append(dict(x=plan, y=1.03, xref="x", yref="paper",
+                           text=f"Siektina reikšmė: {plan:.0f} %", showarrow=False, font=dict(color=RED)))
+    else:
+        title = "Išaiškinta prioritetinių KET pažeidimų"
+        axis_title, suffix = "Rodiklio reikšmė (sk.)", ""
+        xrange = [0, max(part[VALUE].max(), part[PLAN].max()) * 1.15]
+        for j, row in part.iterrows():
+            plan = row[PLAN]
+            shapes.append(dict(type="line", xref="x", yref="y", x0=plan, x1=plan, y0=j-.4, y1=j+.4,
                                line=dict(color=RED, width=2, dash="dash")))
-            labels.append(dict(x=plan, y=1.03, xref="x", yref="paper",
-                               text=f"Siektina reikšmė: {plan:.0f} %", showarrow=False, font=dict(color=RED)))
-        else:
-            title = "Išaiškinta prioritetinių KET pažeidimų"
-            axis_title, suffix = "Rodiklio reikšmė (sk.)", ""
-            xrange = [0, max(part[VALUE].max(), part[PLAN].max()) * 1.15]
-            for j, row in part.iterrows():
-                plan = row[PLAN]
-                shapes.append(dict(type="line", xref="x", yref="y", x0=plan, x1=plan, y0=j-.4, y1=j+.4,
-                                   line=dict(color=RED, width=2, dash="dash")))
-                labels.append(dict(x=plan, y=j, xref="x", yref="y", text=number(plan),
-                                   showarrow=False, xanchor="left", xshift=5,
-                                   bgcolor="rgba(255,255,255,0.9)", font=dict(color=RED, size=12)))
-        settings.append({"title.text": f"{title} – {year} m. {QUARTERS[q]}",
-                         "shapes": shapes, "annotations": labels,
-                         "xaxis.range": xrange, "xaxis.title.text": axis_title,
-                         "xaxis.ticksuffix": suffix, "yaxis.tickvals": list(range(n)),
-                         "yaxis.ticktext": part["Įstaiga"].tolist()})
-    for i, (year, q) in enumerate(periods):
-        buttons.append(dict(label=f"{year} m. {QUARTERS[q]}", method="update",
-                            args=[{"visible": [j == i for j in range(len(periods))]}, settings[i]]))
-    init = settings[0]
-    fig.update_layout(title=dict(text=init["title.text"], x=.5), template="plotly_white",
-                      height=650, font=dict(size=14, color="#24364B"),
+            labels.append(dict(x=plan, y=j, xref="x", yref="y", text=number(plan),
+                               showarrow=False, xanchor="left", xshift=5,
+                               bgcolor="rgba(255,255,255,0.9)", font=dict(color=RED, size=12)))
+    fig.update_layout(title=dict(text=f"{title} – {year} m. {QUARTERS[q]}", x=.5),
+                      template="plotly_white", height=650, font=dict(size=14, color="#24364B"),
                       bargap=.15, showlegend=False, separators=", ",
-                      xaxis=dict(title=init["xaxis.title.text"], range=init["xaxis.range"],
-                                 ticksuffix=init["xaxis.ticksuffix"], tickformat=",.0f", showgrid=False, zeroline=False),
-                      yaxis=dict(tickmode="array", tickvals=init["yaxis.tickvals"],
-                                 ticktext=init["yaxis.ticktext"], autorange="reversed", showgrid=False, zeroline=False),
-                      shapes=init["shapes"], annotations=init["annotations"],
-                      updatemenus=[dict(buttons=buttons, direction="down", x=0, y=1.16, xanchor="left", active=0)],
-                      margin=dict(l=210, r=50, t=140, b=65))
+                      xaxis=dict(title=axis_title, range=xrange,
+                                 ticksuffix=suffix, tickformat=",.0f", showgrid=False, zeroline=False),
+                      yaxis=dict(tickmode="array", tickvals=list(range(n)),
+                                 ticktext=part["Įstaiga"].tolist(), autorange="reversed", showgrid=False, zeroline=False),
+                      shapes=shapes, annotations=labels, margin=dict(l=210, r=50, t=75, b=65))
     return fig
+
+
+def period_table(period):
+    year = int(period["Metai"].iloc[0])
+    if year < 2026:
+        cols = ["Įstaiga"] + COMPONENTS + [VALUE, PLAN]
+        table = period[cols].sort_values("Įstaiga").rename(columns={
+            "Įstaiga": "Teritorija / įstaiga",
+            "PD KPV pažeidimai": "PD KPV pažeidimai (atimami)",
+            VALUE: "Rodiklis (%)", PLAN: "Siektina reikšmė (%)"
+        }).copy()
+        table["Rodiklis (%)"] = table["Rodiklis (%)"].round(2)
+        for col in ("Prioritetiniai KET pažeidimai", "Neprioritetiniai KET pažeidimai",
+                    "PD KPV pažeidimai (atimami)", "Siektina reikšmė (%)"):
+            table[col] = table[col].astype(int)
+    else:
+        table = period[["Įstaiga", VALUE, PLAN]].sort_values("Įstaiga").rename(columns={
+            "Įstaiga": "Teritorija / įstaiga",
+            VALUE: "Rodiklis (sk.)", PLAN: "Siektina reikšmė (sk.)"
+        }).copy()
+        for col in ("Rodiklis (sk.)", "Siektina reikšmė (sk.)"):
+            table[col] = table[col].astype(int)
+    return table
 
 
 def history(d):
@@ -223,11 +233,24 @@ def render():
         return
     st.subheader(INDICATOR)
     st.caption("Rankiniu būdu atnaujinami kaupiamieji duomenys.")
-    st.plotly_chart(comparison(d), width="stretch", theme=None, config={"displaylogo": False})
+    cy, cq = st.columns(2)
+    with cy:
+        year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="ket_year")
+    with cq:
+        quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
+        quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="ket_quarter")
+    period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
+    st.plotly_chart(comparison(period), width="stretch", theme=None, config={"displaylogo": False})
     st.caption("Raudonas punktyras – metinė siektina reikšmė (2024–2025 m. 70 %, 2026 m. individualus VPK planas).")
     st.plotly_chart(history(d), width="stretch", theme=None, config={"displaylogo": False})
     st.caption(NOTE)
-    with st.expander("Visų laikotarpių duomenys ir skaičiavimo metodika"):
-        st.dataframe(d.drop(columns=["Šaltinis"]).round(2), hide_index=True, width="stretch")
-        st.download_button("Atsisiųsti visus duomenis (CSV)", data=CSV.read_bytes(), file_name=CSV.name, mime="text/csv")
-        st.caption("2024–2025 m.: X = (A − C) / (A + B − C) × 100. A – prioritetiniai, B – neprioritetiniai, C – PD KPV pažeidimai (atimami). 2026 m.: tiesiogiai įrašytas išaiškintų prioritetinių KET pažeidimų skaičius.")
+    with st.expander("Peržiūrėti laikotarpio skaičius ir metodiką"):
+        table = period_table(period)
+        st.dataframe(table, hide_index=True, width="stretch")
+        st.download_button("Atsisiųsti laikotarpio duomenis (CSV)",
+                           data=table.to_csv(index=False).encode("utf-8-sig"),
+                           file_name=f"prioritetiniai_ket_{year}_{quarter}_ketv.csv", mime="text/csv")
+        if year < 2026:
+            st.caption("Formulė: (A − C) / (A + B − C) × 100. A – prioritetiniai, B – neprioritetiniai, C – PD KPV pažeidimai (atimami).")
+        else:
+            st.caption("Rodiklis – ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius. Individualus metinis VPK planas.")
