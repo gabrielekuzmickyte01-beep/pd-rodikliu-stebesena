@@ -1,8 +1,8 @@
 {
   "dataset": "turto_3_metu_istyrimas.csv",
   "sha256": "e46f9b9d46a6d38cbdd8825002cd876e9f1a656c0e6124dc3b45b15afaa0a9cb",
-  "last_successful_run_utc": "2026-12-06T07:40:01.794793+00:00",
-  "run_id": "47623956732",
+  "last_successful_run_utc": "2026-12-07T08:04:51.138832+00:00",
+  "run_id": "47777071928",
   "indicators": {
     "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.": {
       "latest_period": "2026-10",
