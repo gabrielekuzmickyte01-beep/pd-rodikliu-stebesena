@@ -11,6 +11,8 @@ QUARTERS = {2: "I–II ketv.", 3: "I–III ketv.", 4: "I–IV ketv."}
 COLORS = {2024: "#5772CF", 2025: "#DB684B", 2026: "#1D9575"}
 ORANGE, RED = "#E17B35", "#D64545"
 APPROVED = {
+    (2025, 4, "LKPB"): (382, 425, 90.1),
+    (2025, 4, "Vilniaus aps. VPK"): (1268, 1588, 79.7),
     (2025, 3, "Šiaulių aps. VPK"): (461, 540, 85.3),
     (2025, 3, "Tauragės aps. VPK"): (189, 227, 83.2),
     (2025, 3, "Vilniaus aps. VPK"): (1213, 1568, 77.3),
@@ -19,6 +21,12 @@ APPROVED = {
     (2026, 3, "PD prie VRM"): (311, 421, 73.7),
     (2026, 3, "LKPB"): (322, 406, 79.5),
     (2026, 2, "Kauno aps. VPK"): (888, 1105, 80.3),
+}
+
+# 2026-12-07 rankiniu būdu patvirtintas atnaujintos metinės ataskaitos
+# Tauragės B (222), monitoringe paliekant pirminį B (221).
+APPROVED_MONITOR = {
+    (2025, 4, "Tauragės aps. VPK"): (197, 222, 197, 221),
 }
 
 def validate(d):
@@ -49,11 +57,22 @@ def validate(d):
         if pd.notna(coord) and abs(calc.loc[i] - coord) > .050001:
             if APPROVED.get(key) != (row["A"], row["B"], coord) or row["Patikra"] != "Patvirtinta rankiniu būdu":
                 raise ValueError(f"Nepatvirtintas koordinatorių neatitikimas: {key}")
-        if pd.notna(row["Monitoringo reikšmė"]) and abs(calc.loc[i] - row["Monitoringo reikšmė"]) > .050001:
-            raise ValueError(f"Monitoringo neatitikimas: {key}")
+        monitor_value = row["Monitoringo reikšmė"]
+        monitor_a = row["Monitoringo A"]
+        monitor_b = row["Monitoringo B"]
+        monitor_approved = (
+            APPROVED_MONITOR.get(key) == (row["A"], row["B"], monitor_a, monitor_b)
+            and row["Patikra"] == "Patvirtinta rankiniu būdu"
+            and pd.notna(monitor_value)
+            and abs(monitor_value - monitor_a / monitor_b * 100) < 0.000001
+        )
+        if pd.notna(monitor_value) and abs(calc.loc[i] - monitor_value) > .050001:
+            if not monitor_approved:
+                raise ValueError(f"Monitoringo neatitikimas: {key}")
         for original, monitor in [("A", "Monitoringo A"), ("B", "Monitoringo B")]:
             if pd.notna(row[monitor]) and row[original] != row[monitor]:
-                raise ValueError(f"Monitoringo {original} neatitikimas: {key}")
+                if not monitor_approved:
+                    raise ValueError(f"Monitoringo {original} neatitikimas: {key}")
         if pd.notna(row["Pareigūnų skaičius"]) and pd.notna(row["Vaiko priežiūros atostogose"]):
             if row["Pareigūnų skaičius"] - row["Vaiko priežiūros atostogose"] != row["B"]:
                 raise ValueError(f"Netinkamas B: {key}")
