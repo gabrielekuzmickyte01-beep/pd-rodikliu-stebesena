@@ -70,12 +70,12 @@ def show_ird_status(dataset, selected_indicator):
             raise ValueError("Nėra rodiklio būsenos")
         def format_date(value):
             if not value:
-                return "dar neužregistruota"
+                return "data nežinoma"
             return datetime.fromisoformat(value).astimezone(ZoneInfo("Europe/Vilnius")).strftime("%Y-%m-%d %H:%M")
         st.caption(
             f"Naujausias turimas laikotarpis: {entry['latest_period']} · "
             f"Paskutinis sėkmingas atnaujinimo programos paleidimas: {format_date(status['last_successful_run_utc'])} · "
-            f"Paskutinis užregistruotas rodiklio duomenų pakeitimas: {format_date(entry['last_data_change_utc'])}"
+            f"Paskutinis duomenų atnaujinimas: {format_date(entry['last_data_change_utc'])}"
         )
     except (OSError, ValueError, KeyError, TypeError):
         st.caption("Automatinio atnaujinimo būsena šiai duomenų versijai dar neužregistruota.")
