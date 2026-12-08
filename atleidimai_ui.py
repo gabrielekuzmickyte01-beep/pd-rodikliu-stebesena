@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Atleistų iš policijos sistemos pareigūnų (savanoriškais pagrindais) nuo visų atleistų policijos pareigūnų dalis, proc."
 CSV = Path(__file__).resolve().parent / "atleistu_pareigunu_2026.csv"
@@ -81,17 +83,14 @@ def render():
         quarters = sorted(data.loc[data.year == year, "quarter"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="dismissals_quarter")
     territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
-    territory = TOTAL
 
     period = data[(data.year == year) & (data.quarter == quarter)]
     overall = period.loc[period.territory == TOTAL].iloc[0]
-    chosen = period.loc[period.territory == territory].iloc[0]
     national = float(overall.value)
-    selected = float(chosen.value)
     m1, m2, m3 = st.columns(3)
-    m1.metric("Rodiklio reikšmė", fmt(selected))
-    m2.metric("Policijos sistemos rodiklis", f"{national:.2f} %")
-    m3.metric("Skirtumas nuo plano ribos", "Neskaičiuojama" if pd.isna(selected) else f"{selected - LIMIT:+.2f} proc. p.")
+    m1.metric("Policijos sistemos rodiklis", fmt(national))
+    m2.metric("Siektina reikšmė", f"{LIMIT:g} %")
+    m3.metric("Skirtumas nuo plano ribos", "Neskaičiuojama" if pd.isna(national) else f"{national - LIMIT:+.2f} proc. p.")
     st.caption(f"Pasirinktas laikotarpis: {year} m. {QUARTERS[quarter]} | Siektina reikšmė: {LIMIT:.0f} %.")
 
     st.subheader("Apskričių VPK, LKPB, LPM ir PD prie VRM palyginimas")
@@ -105,19 +104,19 @@ def render():
         showlegend=False,
     ))
     # Linijų užrašai pateikiami skirtinguose aukščiuose, kad nepersidengtų.
-    fig.add_vline(x=national, line_color="#e17b35", line_dash="dash", line_width=2)
-    fig.add_vline(x=LIMIT, line_color="#c62828", line_dash="dash", line_width=2)
+    fig.add_vline(x=national, line_color=ORANGE, line_dash="dash", line_width=2)
+    fig.add_vline(x=LIMIT, line_color=RED, line_dash="dash", line_width=2)
     fig.add_annotation(
         x=national, y=1.14, xref="x", yref="paper",
         text=f"Policijos sistema: {national:.2f} %",
         showarrow=False, xanchor="center", yanchor="bottom",
-        font=dict(color="#c86a26", size=13),
+        font=dict(color=ORANGE, size=13),
     )
     fig.add_annotation(
         x=LIMIT, y=1.04, xref="x", yref="paper",
         text=f"Plano riba: {LIMIT:.0f} %",
         showarrow=False, xanchor="center", yanchor="bottom",
-        font=dict(color="#c62828", size=13),
+        font=dict(color=RED, size=13),
     )
     fig.update_layout(
         template="plotly_white", height=680, showlegend=False,
@@ -126,22 +125,22 @@ def render():
         margin=dict(l=5, r=45, t=105, b=40),
     )
     fig.update_xaxes(range=[0, 105])
-    st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo": False})
+    show_chart(fig, comparison=True, semantic_colors=True)
     st.caption("Žalia – reikšmė neviršija 67 % plano ribos, raudona – viršija. Viršuje pateikiami didžiausi (blogiausi) rezultatai. Oranžinė linija – Policijos sistemos faktas; raudona – plano riba. Jei atleistų pareigūnų nėra, rodiklis neskaičiuojamas.")
 
-    st.subheader("Istorinė rodiklio dinamika")
-    territory = st.selectbox("Teritorija / įstaiga", territories, key="dismissals_territory")
+    territory = st.selectbox(HISTORY_LABEL, territories, key="dismissals_territory")
+    st.subheader(f"Istorinė dinamika – {territory}")
     trend = data[data.territory == territory].sort_values(["year", "quarter"])
     chart = go.Figure()
     for trend_year, group in trend.groupby("year"):
         chart.add_trace(go.Scatter(
             x=group.quarter, y=group.value, mode="lines+markers",
-            marker=dict(size=9), line=dict(width=3),
+            marker=dict(size=9), line=dict(width=3, color=year_color(trend_year)),
             customdata=group[["voluntary", "total", "target", "achievement"]].to_numpy(),
             hovertemplate=f"<b>{trend_year} m.</b><br>Ketvirtis: %{{x}}<br>Rodiklis: %{{y:.2f}} %<br>Savanoriškai atleista: %{{customdata[0]:.0f}}<br>Iš viso atleista: %{{customdata[1]:.0f}}<br>Siektina reikšmė: %{{customdata[2]:.0f}} %<br>Įvykdymas nuo plano: %{{customdata[3]:.2f}} %<extra></extra>",
             name=f"{trend_year} m.", connectgaps=False,
         ))
-    chart.add_hline(y=LIMIT, line_color="#c62828", line_dash="dash", line_width=2,
+    chart.add_hline(y=LIMIT, line_color=RED, line_dash="dash", line_width=2,
                     annotation_text=f"Plano riba: {LIMIT:.0f} %", annotation_position="top right")
     values = trend.value.dropna().tolist() + [LIMIT]
     low = max(0, min(values) - 5)
@@ -155,13 +154,14 @@ def render():
         yaxis=dict(title="Savanoriškai atleistų pareigūnų dalis (%)", ticksuffix=" %", range=[low, high]),
         margin=dict(l=15, r=45, t=40, b=45), showlegend=True, legend_title="Metai"
     )
-    st.plotly_chart(chart, width="stretch", theme=None, config={"displaylogo": False})
+    show_chart(chart)
     st.caption("Žemiau 67 % ribos – planas pasiektas; virš jos – planas viršytas. Rodiklis apima visą laikotarpį nuo sausio pradžios.")
 
-    with st.expander("Peržiūrėti pasirinkto laikotarpio skaičius ir metodiką"):
+    with st.expander(TABLE_TITLE):
         table = period[["territory", "voluntary", "total", "value", "target", "achievement"]].sort_values("territory").rename(
             columns={"territory": "Teritorija / įstaiga", "voluntary": "Savanoriškai atleista",
                      "total": "Iš viso atleista", "value": "Rodiklis (%)", "target": "Siektina reikšmė (%)", "achievement": "Įvykdymas nuo plano (%)"})
-        st.dataframe(table, hide_index=True, width="stretch")
+        show_table(table)
         st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Šaltinis: POLIS PP; ataskaitos pateiktos 2026 m. I–III ketvirčiams.")
         st.caption("Jeigu ataskaitiniu laikotarpiu nebuvo atleista nė vieno pareigūno, rodiklio reikšmė neskaičiuojama.")
+

@@ -3,13 +3,13 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Policijos pareigūnų, atitinkančių fizinio pasirengimo ir papildomus reikalavimus, susijusius su fiziniais ir praktiniais gebėjimais eiti tam tikras pareigas, dalis"
 CSV = Path(__file__).resolve().parent / "fizinio_pasirengimo_rodiklis.csv"
 SYSTEM = "Policijos sistemos"
 QUARTERS = {2: "I–II ketv.", 3: "I–III ketv.", 4: "I–IV ketv."}
-COLORS = {2024: "#5772CF", 2025: "#DB684B", 2026: "#1D9575"}
-ORANGE, RED = "#E17B35", "#D64545"
 APPROVED = {
     (2025, 4, "LKPB"): (382, 425, 90.1),
     (2025, 4, "Vilniaus aps. VPK"): (1268, 1588, 79.7),
@@ -108,98 +108,49 @@ def reference(x, color, label, y):
              xanchor="right", font=dict(color=color))
     )
 
-def comparison(d):
-    fig = go.Figure()
-    periods = sorted({(int(y), int(q)) for y, q in zip(d["Metai"], d["Ketvirtis"])}, reverse=True)
-    years = sorted({y for y, q in periods}, reverse=True)
-    settings = {}
-    for year, quarter in periods:
-        part = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
-        bars = part[part["Įstaiga"] != SYSTEM].sort_values("Rodiklis")
-        system = part[part["Įstaiga"] == SYSTEM]
-        target = float(part["Siektina reikšmė"].iloc[0])
-        fig.add_trace(go.Bar(x=bars["Rodiklis"].tolist(), y=bars["Įstaiga"].tolist(),
-            orientation="h", visible=False, marker=dict(color=bars["Rodiklis"].tolist(),
-            colorscale="Greens", showscale=False), customdata=extras(bars),
-            hovertemplate="<b>%{y}</b><br>Rodiklis: %{x:.2f} %<br>Normatyvus išlaikė (A): %{customdata[0]}<br>Vertinami pareigūnai (B): %{customdata[1]}<br>Pareigūnų skaičius: %{customdata[2]}<br>Vaiko priežiūros atostogose: %{customdata[3]}<br>Siektina reikšmė: %{customdata[4]} %<extra></extra>"))
-        shapes, annotations = [], []
-        if not system.empty:
-            value = float(system["Rodiklis"].iloc[0])
-            shape, annotation = reference(value, ORANGE, f"Policijos sistema: {value:.2f} %", 1.14)
-            shapes.append(shape); annotations.append(annotation)
-        else:
-            annotations.append(dict(x=0, y=1.14, xref="paper", yref="paper",
-                                    xanchor="left", text="Policijos sistemos duomenų nėra", showarrow=False))
-        shape, annotation = reference(target, RED, f"Siektina reikšmė: {target:g} %", 1.04)
+def comparison(part):
+    bars = part[part["Įstaiga"] != SYSTEM].sort_values("Rodiklis")
+    system = part[part["Įstaiga"] == SYSTEM]
+    target = float(part["Siektina reikšmė"].iloc[0])
+    fig = go.Figure(go.Bar(x=bars["Rodiklis"], y=bars["Įstaiga"], orientation="h",
+        customdata=extras(bars),
+        hovertemplate="<b>%{y}</b><br>Rodiklis: %{x:.2f} %<br>Normatyvus išlaikė (A): %{customdata[0]}<br>Vertinami pareigūnai (B): %{customdata[1]}<br>Pareigūnų skaičius: %{customdata[2]}<br>Vaiko priežiūros atostogose: %{customdata[3]}<br>Siektina reikšmė: %{customdata[4]} %<extra></extra>"))
+    shapes, annotations = [], []
+    if not system.empty:
+        value = float(system["Rodiklis"].iloc[0])
+        shape, annotation = reference(value, ORANGE, f"Policijos sistema: {value:.2f} %", 1.14)
         shapes.append(shape); annotations.append(annotation)
-        settings[(year, quarter)] = dict(shapes=shapes, annotations=annotations,
-                                         **{"yaxis.categoryorder": "array", "yaxis.categoryarray": bars["Įstaiga"].tolist()})
-    def args(year, quarter):
-        return [dict(visible=[p == (year, quarter) for p in periods]), settings[(year, quarter)].copy()]
-    year_buttons = []
-    for year in years:
-        quarters = [q for y, q in periods if y == year]
-        update = args(year, max(quarters))
-        for i, y in enumerate(years):
-            update[1][f"updatemenus[{i+1}].visible"] = bool(y == year)
-            update[1][f"updatemenus[{i+1}].active"] = 0
-        year_buttons.append(dict(label=f"{year} m.", method="update", args=update))
-    menus = [dict(buttons=year_buttons, x=0, y=1.27, xanchor="left", active=0, direction="down")]
-    for year in years:
-        menus.append(dict(buttons=[dict(label=QUARTERS[q], method="update", args=args(year,q))
-                                    for y,q in periods if y==year],
-                          x=.22, y=1.27, xanchor="left", direction="down", active=0,
-                          visible=bool(year==years[0])))
-    first = periods[0]
-    fig.data[0].visible = True
-    fig.update_layout(template="plotly_white", height=700, bargap=.18, showlegend=False,
-                      margin=dict(l=15,r=45,t=160,b=50), updatemenus=menus,
-                      shapes=settings[first]["shapes"], annotations=settings[first]["annotations"],
-                      xaxis=dict(title="Rodiklio reikšmė (proc.)", range=[0,100], ticksuffix=" %"),
-                      yaxis=dict(title="", categoryorder="array", categoryarray=settings[first]["yaxis.categoryarray"]))
+    else:
+        annotations.append(dict(x=0, y=1.14, xref="paper", yref="paper",
+                                xanchor="left", text="Policijos sistemos duomenų nėra", showarrow=False))
+    shape, annotation = reference(target, RED, f"Siektina reikšmė: {target:g} %", 1.04)
+    shapes.append(shape); annotations.append(annotation)
+    fig.update_layout(shapes=shapes, annotations=annotations, xaxis=dict(title="Rodiklio reikšmė (proc.)", range=[0,100], ticksuffix=" %"),
+                      yaxis=dict(title="", categoryorder="array", categoryarray=bars["Įstaiga"].tolist()))
     return fig
 
-def history(d):
+
+def history(d, agency):
+    trend = d[d["Įstaiga"] == agency].sort_values(["Metai","Ketvirtis"])
     fig = go.Figure()
-    agencies = [SYSTEM] + sorted(set(d["Įstaiga"]) - {SYSTEM}) if SYSTEM in set(d["Įstaiga"]) else sorted(set(d["Įstaiga"]))
-    owners, settings = [], {}
-    for agency in agencies:
-        trend = d[d["Įstaiga"] == agency].sort_values(["Metai","Ketvirtis"])
-        for year, part in trend.groupby("Metai"):
-            year = int(year)
-            fig.add_trace(go.Scatter(x=part["Ketvirtis"].tolist(), y=part["Rodiklis"].tolist(),
-                mode="lines+markers", name=f"{year} m.", visible=bool(agency==agencies[0]),
-                line=dict(color=COLORS.get(year,"#9467BD"),width=3), marker=dict(size=10),
-                connectgaps=False, customdata=extras(part),
-                hovertemplate=f"<b>{year} m. – {agency}</b><br>" +
-                "Rodiklis: %{y:.2f} %<br>Normatyvus išlaikė (A): %{customdata[0]}<br>Vertinami pareigūnai (B): %{customdata[1]}<br>Pareigūnų skaičius: %{customdata[2]}<br>Vaiko priežiūros atostogose: %{customdata[3]}<br>Siektina reikšmė: %{customdata[4]} %<extra></extra>"))
-            owners.append(agency)
-        ref = go.Figure()
-        for target, group in trend.groupby("Siektina reikšmė"):
-            years = sorted({int(y) for y in group["Metai"]})
-            label = ", ".join(str(y) for y in years)
-            if len(years)>1 and years == list(range(years[0],years[-1]+1)):
-                label = f"{years[0]}–{years[-1]}"
-            ref.add_hline(y=float(target), line_dash="dash", line_color=RED, line_width=1.5,
-                          annotation_text=f"{label} m. planas: {target:g} %",
-                          annotation_position="bottom left" if len(years)==1 else "top right",
-                          annotation_font_color=RED)
-        vals = pd.concat([trend["Rodiklis"],trend["Siektina reikšmė"]])
-        settings[agency] = {"title.text":f"Istorinė dinamika – {agency}",
-                            "yaxis.range":[max(0,float(vals.min())-5),min(105,float(vals.max())+5)],
-                            "shapes":[s.to_plotly_json() for s in ref.layout.shapes],
-                            "annotations":[a.to_plotly_json() for a in ref.layout.annotations]}
-    buttons = [dict(label=agency, method="update", args=[dict(visible=[owner==agency for owner in owners]),settings[agency]])
-               for agency in agencies]
-    initial=settings[agencies[0]]
-    fig.update_layout(title=initial["title.text"], template="plotly_white", height=550,
-                      xaxis=dict(title="Ataskaitinis laikotarpis", tickmode="array",tickvals=list(QUARTERS),
-                                 ticktext=list(QUARTERS.values()),range=[1.8,4.2]),
-                      yaxis=dict(title="Rodiklio reikšmė (proc.)",ticksuffix=" %",range=initial["yaxis.range"]),
-                      shapes=initial["shapes"],annotations=initial["annotations"],
-                      updatemenus=[dict(buttons=buttons,direction="down",x=0,y=1.23,xanchor="left",active=0)],
-                      legend=dict(orientation="v",x=1.02,y=1),margin=dict(l=60,r=40,t=145,b=60),hovermode="x unified")
+    for year, part in trend.groupby("Metai"):
+        fig.add_trace(go.Scatter(x=part["Ketvirtis"], y=part["Rodiklis"],
+            mode="lines+markers", name=f"{year} m.", line=dict(color=year_color(year),width=3), marker=dict(size=8),
+            connectgaps=False, customdata=extras(part),
+            hovertemplate=f"<b>{year} m. – {agency}</b><br>" +
+            "Rodiklis: %{y:.2f} %<br>Normatyvus išlaikė (A): %{customdata[0]}<br>Vertinami pareigūnai (B): %{customdata[1]}<br>Pareigūnų skaičius: %{customdata[2]}<br>Vaiko priežiūros atostogose: %{customdata[3]}<br>Siektina reikšmė: %{customdata[4]} %<extra></extra>"))
+    for target, group in trend.groupby("Siektina reikšmė"):
+        years = ", ".join(str(y) for y in sorted(group["Metai"].unique()))
+        fig.add_hline(y=float(target), line_dash="dash", line_color=RED, line_width=2,
+                      annotation_text=f"{years} m. planas: {target:g} %",
+                      annotation_position="top left", annotation_font_color=RED)
+    vals = pd.concat([trend["Rodiklis"],trend["Siektina reikšmė"]])
+    fig.update_layout(xaxis=dict(title="Ataskaitinis ketvirtis (kaupiamasis laikotarpis)", tickmode="array",
+                                 tickvals=list(QUARTERS), ticktext=list(QUARTERS.values()), range=[1.8,4.2]),
+                      yaxis=dict(title="Rodiklio reikšmė (proc.)", ticksuffix=" %",
+                                 range=[max(0,float(vals.min())-5),min(105,float(vals.max())+5)]))
     return fig
+
 
 def render():
     try:
@@ -210,11 +161,25 @@ def render():
         return
     st.subheader(INDICATOR)
     st.caption("Rankiniu būdu atnaujinami kaupiamieji duomenys. Šaltiniai: koordinatorių duomenys, PD ŽIV / LPM duomenys ir PD metinė ataskaita.")
+    cy, cq = st.columns(2)
+    with cy:
+        year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="fitness_year")
+    with cq:
+        quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
+        quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key=f"fitness_quarter_{year}")
+    period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
     st.subheader("Apskričių VPK, LKPB, LPM ir PD prie VRM palyginimas")
-    st.plotly_chart(comparison(d),width="stretch",theme=None,config={"displaylogo":False})
+    show_chart(comparison(period), comparison=True)
     st.caption("Oranžinis punktyras – Policijos sistemos rezultatas; raudonas – siektina reikšmė. 2024 m. bendro sistemos rodiklio nėra.")
-    st.plotly_chart(history(d),width="stretch",theme=None,config={"displaylogo":False})
-    with st.expander("Visų laikotarpių duomenys ir skaičiavimo metodika"):
-        st.dataframe(d.round(2),hide_index=True,width="stretch")
-        st.download_button("Atsisiųsti visus duomenis (CSV)",data=CSV.read_bytes(),file_name=CSV.name,mime="text/csv")
-        st.caption("Rodiklis = A / B × 100. A – pareigūnai, išlaikę visus kontrolinius normatyvus; B – vertinamos užimtos pareigybės, neįskaitant vaiko priežiūros atostogose esančių pareigūnų. Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė, o pradinė išsaugota lentelėje.")
+    agencies = ([SYSTEM] if SYSTEM in set(d["Įstaiga"]) else []) + sorted(set(d["Įstaiga"]) - {SYSTEM})
+    territory = st.selectbox(HISTORY_LABEL, agencies, key="fitness_territory")
+    st.subheader(f"Istorinė dinamika – {territory}")
+    show_chart(history(d, territory))
+    with st.expander(TABLE_TITLE):
+        table = period[["Įstaiga", "A", "B", "Rodiklis", "Siektina reikšmė", "Pareigūnų skaičius", "Vaiko priežiūros atostogose"]].rename(columns={
+            "Įstaiga": "Teritorija / įstaiga", "A": "Normatyvus išlaikė", "B": "Vertinami pareigūnai",
+            "Rodiklis": "Rodiklis (%)", "Siektina reikšmė": "Siektina reikšmė (%)"})
+        show_table(table)
+        st.caption("Pirminės reikšmės ir patvirtinimo pagrindai išsaugoti pradiniame CSV.")
+        st.caption("Rodiklis = A / B × 100. A – pareigūnai, išlaikę visus kontrolinius normatyvus; B – vertinamos užimtos pareigybės, neįskaitant vaiko priežiūros atostogose esančių pareigūnų. Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė, o pradinė išsaugota pradiniame CSV.")
+

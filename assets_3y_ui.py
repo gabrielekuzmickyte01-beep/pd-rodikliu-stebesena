@@ -5,12 +5,13 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 INDICATOR = "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc."
 CSV = Path(__file__).resolve().parent / "turto_3_metu_istyrimas.csv"
 TOTAL = "Policijos sistemos"
 MONTHS = {1: "Sausis", 2: "Vasaris", 3: "Kovas", 4: "Balandis", 5: "Gegužė", 6: "Birželis", 7: "Liepa", 8: "Rugpjūtis", 9: "Rugsėjis", 10: "Spalis", 11: "Lapkritis", 12: "Gruodis"}
-YEAR_COLORS = {2024: "#5772cf", 2025: "#db684b", 2026: "#1d9575"}
 REQUIRED = {"indicator", "year", "month", "territory", "A_3y", "B_3y", "C_3y", "value"}
 
 @st.cache_data(ttl=300)
@@ -56,30 +57,19 @@ def render():
         return
 
     st.subheader(INDICATOR)
-    c1, c2, c3 = st.columns([1, 1, 2])
+    c1, c2 = st.columns(2)
     with c1:
         year = st.selectbox("Metai", sorted(data.year.unique(), reverse=True), key="seventh_year")
     with c2:
         months = sorted(data.loc[data.year == year, "month"].unique(), reverse=True)
         month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m], key="seventh_month")
-    with c3:
-        territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
-        territory = st.selectbox("Teritorija / įstaiga istoriniam palyginimui", territories, key="seventh_territory")
 
     period = data[(data.year == year) & (data.month == month)]
-    chosen = period.loc[period.territory == territory]
     total = period.loc[period.territory == TOTAL]
-    if len(chosen) != 1 or len(total) != 1:
-        st.error("Pasirinktame laikotarpyje trūksta duomenų")
+    if len(total) != 1:
+        st.error("Pasirinktam laikotarpiui trūksta bendro rodiklio")
         return
-    chosen_value = float(chosen.iloc[0]["value"])
     total_value = float(total.iloc[0]["value"])
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Pasirinktos teritorijos / įstaigos rodiklis", fmt(chosen_value))
-    m2.metric("Policijos sistemos rodiklis", fmt(total_value))
-    diff = chosen_value - total_value
-    m3.metric("Skirtumas nuo bendro rodiklio", "Neskaičiuojama" if pd.isna(diff) else f"{diff:+.2f} proc. p.")
 
     st.subheader("Apskričių VPK, LKPB ir PD prie VRM palyginimas")
     bars = period[period.territory != TOTAL].copy()
@@ -90,7 +80,7 @@ def render():
     zero = valid[valid.value == 0]
     plot = go.Figure()
     plot.add_trace(go.Bar(
-        x=valid.value, y=valid.territory, orientation="h",
+        x=valid.value, y=valid.territory.map(territory_label), orientation="h",
         marker=dict(color=valid.value, colorscale="Greens", showscale=False),
         hovertext=valid.apply(tooltip, axis=1),
         hovertemplate="%{hovertext}<extra></extra>",
@@ -98,7 +88,7 @@ def render():
     ))
     if not zero.empty:
         plot.add_trace(go.Scatter(
-            x=[0] * len(zero), y=zero.territory, mode="markers+text",
+            x=[0] * len(zero), y=zero.territory.map(territory_label), mode="markers+text",
             marker=dict(color="#287b59", size=9), text=["0 %"] * len(zero),
             textposition="middle right", hovertext=zero.apply(tooltip, axis=1),
             hovertemplate="%{hovertext}<extra></extra>", showlegend=False,
@@ -106,7 +96,7 @@ def render():
     missing = bars[bars.value.isna()]
     if not missing.empty:
         plot.add_trace(go.Scatter(
-            x=[0] * len(missing), y=missing.territory, mode="markers+text",
+            x=[0] * len(missing), y=missing.territory.map(territory_label), mode="markers+text",
             text=["Neskaičiuojama"] * len(missing), textposition="middle right",
             marker=dict(color="#777777", size=9, symbol="x"),
             hovertext=missing.apply(tooltip, axis=1),
@@ -114,26 +104,41 @@ def render():
             showlegend=False,
         ))
     if pd.notna(total_value):
-        plot.add_vline(x=total_value, line_color="#e17b35", line_dash="dash", line_width=2,
+        plot.add_vline(x=total_value, line_color=ORANGE, line_dash="dash", line_width=2,
                        annotation_text=f"Policijos sistema: {total_value:.2f} %", annotation_position="top")
     plot.update_layout(
         template="plotly_white", height=570, showlegend=False,
         xaxis_title="Rodiklis (%)", yaxis_title="",
-        yaxis=dict(categoryorder="array", categoryarray=bars.territory.tolist()),
+        yaxis=dict(categoryorder="array", categoryarray=bars.territory.map(territory_label).tolist()),
         margin=dict(l=5, r=25, t=50, b=35),
     )
     plot.update_xaxes(rangemode="tozero")
-    st.plotly_chart(plot, width="stretch", theme=None, config={"displaylogo": False})
+    show_chart(plot, comparison=True)
     st.caption("Žalias gradientas – apskaičiuoti rodikliai; žalias taškas – 0 %; pilkas kryželis – neskaičiuojama (B + C = 0). Oranžinė punktyrinė linija – oficialus bendras Policijos sistemos rodiklis. Užvedus pelę pateikiami A, B ir C skaičiai.")
 
-    st.subheader(f"Istorinė rodiklio dinamika – {territory}")
+    territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
+    territory = st.selectbox(HISTORY_LABEL, territories, key="seventh_territory", format_func=territory_label)
+    chosen = period.loc[period.territory == territory]
+    if len(chosen) != 1 or len(total) != 1:
+        st.error("Pasirinktame laikotarpyje trūksta duomenų")
+        return
+    chosen_value = float(chosen.iloc[0]["value"])
+
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Pasirinktos teritorijos / įstaigos rodiklis", fmt(chosen_value))
+    m2.metric("Policijos sistemos rodiklis", fmt(total_value))
+    diff = chosen_value - total_value
+    m3.metric("Skirtumas nuo bendro rodiklio", "Neskaičiuojama" if pd.isna(diff) else f"{diff:+.2f} proc. p.")
+
+
+    st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
     st.caption("Lyginami tų pačių mėnesių kaupiamieji laikotarpiai. Istorijoje rodomi visi turimi mėnesiai, nepriklausomai nuo viršuje pasirinkto mėnesio.")
     trend = go.Figure()
     for historical_year in sorted(data.year.unique()):
         part = data[(data.year == historical_year) & (data.territory == territory)].sort_values("month")
         trend.add_trace(go.Scatter(
             x=part.month, y=part.value, mode="lines+markers", name=f"{historical_year} m.",
-            line=dict(color=YEAR_COLORS.get(int(historical_year), "#1d9575"), width=3),
+            line=dict(color=year_color(int(historical_year)), width=3),
             marker=dict(size=7), connectgaps=False,
             customdata=part[["A_3y", "B_3y", "C_3y"]].to_numpy(dtype=float),
             hovertemplate=(
@@ -153,9 +158,10 @@ def render():
         margin=dict(l=15, r=25, t=30, b=45),
         legend=dict(title=None, orientation="v", x=1.02, y=1)
     )
-    st.plotly_chart(trend, width="stretch", theme=None, config={"displaylogo": False})
+    show_chart(trend)
 
-    with st.expander("Peržiūrėti pasirinkto laikotarpio skaičius ir metodiką"):
+    with st.expander(TABLE_TITLE):
         table = period[["territory", "A_3y", "B_3y", "C_3y", "value"]].sort_values("territory").rename(columns={"territory": "Teritorija / įstaiga", "A_3y": "Ištirta per 3 metus (A)", "B_3y": "Užregistruota per 3 metus (B)", "C_3y": "Iš ankstesnių laikotarpių (C)", "value": "Rodiklis (%)"})
-        st.dataframe(table, hide_index=True, width="stretch")
+        show_table(table)
         st.caption("R-07-011-11-02-01-01. Formulė: A / (B + C) × 100. A – per trejus metus ištirta; B – per trejus metus užregistruota; C – ankstesniais laikotarpiais užregistruotos veikos, dėl kurių sprendimai priimti ataskaitiniu laikotarpiu. Šaltinis: IRD EK-ITĮ, 97 psl., BK 189¹ ir 216 str. Kai B + C = 0, reikšmė neskaičiuojama. Policijos sistemos bendras skaičius jau apima LKPB ir PD prie VRM.")
+

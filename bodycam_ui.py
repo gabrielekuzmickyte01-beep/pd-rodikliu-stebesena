@@ -5,14 +5,14 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Pranešimų, į kuriuos buvo reaguota, fiksavimas mobiliosiomis vaizdo stebėjimo priemonėmis, proc."
 CSV = Path(__file__).resolve().parent / "bodycam_rodiklis.csv"
 TOTAL = "Policijos sistemos"
 KEY = ["Metai", "Ketvirtis", "Įstaiga"]
 PERIODS = {2: "I–II ketv.", 4: "I–IV ketv."}
-YEAR_COLORS = {2024: "#5265CC", 2025: "#E96248", 2026: "#138E77"}
-RED, ORANGE = "#C94B4B", "#E17B35"
 PLAN = "Siektina reikšmė"
 AGENCIES = {f"{a} aps. VPK" for a in (
     "Alytaus", "Kauno", "Klaipėdos", "Marijampolės", "Panevėžio",
@@ -100,11 +100,9 @@ def history(d, territory):
     for year in sorted(subset["Metai"].unique()):
         part = subset[subset["Metai"] == year].sort_values("Ketvirtis")
         fig.add_trace(go.Scatter(
-            x=part["Ketvirtis"], y=part["Rodiklis"], mode="lines+markers+text",
-            name=f"{year} m.", line=dict(color=YEAR_COLORS.get(year, "#138E77"), width=3),
+            x=part["Ketvirtis"], y=part["Rodiklis"], mode="lines+markers",
+            name=f"{year} m.", line=dict(color=year_color(year), width=3),
             marker=dict(size=9), connectgaps=False,
-            text=[f"{v:.1f} %" for v in part["Rodiklis"]],
-            textposition={2024: "top center", 2025: "bottom center", 2026: "middle right"}.get(year, "top center"),
             customdata=part[["A", "B"]].to_numpy(), hovertemplate=f"<b>{year} m.</b><br>" + hover("y")
         ))
     fig.add_hline(y=92, line_color=RED, line_dash="dash", line_width=2,
@@ -150,21 +148,22 @@ def render():
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: PERIODS[q], key="bodycam_quarter")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
     st.subheader("Apskričių VPK palyginimas")
-    st.plotly_chart(comparison(period), width="stretch", theme=None, config={"displaylogo": False})
+    show_chart(comparison(period), comparison=True)
     st.caption("Oranžinis punktyras – Policijos sistemos rezultatas; raudonas – siektina reikšmė.")
     if year == 2024 and quarter == 2:
         st.caption(NOTE)
     territories = [TOTAL] + sorted(AGENCIES)
-    territory = st.selectbox("Teritorija / įstaiga istoriniam palyginimui", territories, key="bodycam_territory")
+    territory = st.selectbox(HISTORY_LABEL, territories, key="bodycam_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
-    st.plotly_chart(history(d, territory), width="stretch", theme=None, config={"displaylogo": False})
+    show_chart(history(d, territory))
     if territory == TOTAL or territory in {"Panevėžio aps. VPK", "Šiaulių aps. VPK"}:
         if not (year == 2024 and quarter == 2):
             st.caption(NOTE)
-    with st.expander("Peržiūrėti laikotarpio skaičius ir metodiką"):
-        st.dataframe(period_table(period), hide_index=True, width="stretch")
+    with st.expander(TABLE_TITLE):
+        show_table(period_table(period))
         st.caption("Formulė: B / A × 100. A – PRĮR registruoti įvykiai, į kuriuos reaguota nuvykstant "
                    "į įvykio vietą (pradėtas ikiteisminis tyrimas, IBPS patikslinimo medžiaga, "
                    "administracinio nusižengimo teisena arba nustatytas SAA įvykio tipas). "
                    "B – iš jų įvykiai, kurių vaizdo duomenys įkelti į centralizuotą vaizdo duomenų saugyklą. "
                    "Policijos sistemos rodiklis skaičiuojamas iš apskričių VPK A ir B sumų.")
+
