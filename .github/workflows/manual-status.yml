@@ -1,0 +1,56 @@
+name: Rankiniu būdu atnaujinamų rodiklių aktualumas
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reagavimas_ab.csv'
+      - 'atleistu_pareigunu_2026.csv'
+      - 'neblaiviu_vairuotoju_rodiklis.csv'
+      - 'padis_rodiklis.csv'
+      - 'fm1_rodiklis.csv'
+      - 'fizinio_pasirengimo_rodiklis.csv'
+      - 'prioritetiniu_ket_pazeidimu_rodiklis.csv'
+      - 'bodycam_rodiklis.csv'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ird-data-writer
+  cancel-in-progress: false
+
+jobs:
+  update-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Užregistruoti naujausią CSV versiją
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python manual_status.py
+            git add -- manual_data_status.json
+            if git diff --cached --quiet; then
+              echo "Metaduomenys aktualūs"
+              exit 0
+            fi
+            git commit -m "Atnaujinti rankinių rodiklių CSV versijų datas"
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+          done
+          echo "Nepavyko įrašyti metaduomenų; reikalinga pakartotinė patikra."
+          exit 1
