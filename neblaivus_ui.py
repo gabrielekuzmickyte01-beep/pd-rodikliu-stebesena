@@ -3,13 +3,12 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL)
 from neblaivus_parser import validate, TOTAL, QUARTERS
 
 INDICATOR = "Išaiškintų neblaivių ar apsvaigusių vairuotojų ir tokių vairuotojų sukeltų eismo įvykių santykis, ne mažesnis kaip, sk."
 CSV=Path(__file__).resolve().parent/"neblaiviu_vairuotoju_rodiklis.csv"
-COLORS=["#536BD8","#EF6348","#159577","#9467BD","#D4A72C"]
-ORANGE="#ED8936"
-RED="#D64545"
 CUSTOM=["A","B","C","D","Siektina reikšmė","Metai","Laikotarpis","Apskritis"]
 DETAILS=(
     "Siektina reikšmė: %{customdata[4]:.0f}<br><br>"
@@ -38,7 +37,7 @@ def render():
     with c1:
         year=st.selectbox("Metai",sorted(data.Metai.unique(),reverse=True),key="neb_year")
     with c2:
-        month=st.selectbox("Ketvirtis",sorted(data.loc[data.Metai==year,"Mėnuo"].unique(),reverse=True),format_func=lambda m:QUARTERS[m],key="neb_month")
+        month=st.selectbox("Laikotarpio pabaiga",sorted(data.loc[data.Metai==year,"Mėnuo"].unique(),reverse=True),format_func=lambda m:QUARTERS[m],key="neb_month")
     period=data[(data.Metai==year)&(data["Mėnuo"]==month)]
     national=float(period.loc[period.Apskritis==TOTAL,"Rodiklis"].iloc[0])
     plan=float(period.loc[period.Apskritis==TOTAL,"Siektina reikšmė"].iloc[0])
@@ -58,15 +57,15 @@ def render():
         xaxis_title="Rodiklio reikšmė (sk.)",yaxis_title=None,margin=dict(l=15,r=45,t=105,b=50),
         hoverlabel=dict(bgcolor="white",font_size=13,font_color="#203550",align="left"))
     fig.update_xaxes(range=[min(0,bars.Rodiklis.min()*1.1),max(bars.Rodiklis.max(),plan,national)*1.12],gridcolor="#E5ECF6")
-    st.plotly_chart(fig,width="stretch",theme=None,config={"displaylogo":False})
-    territory=st.selectbox("Teritorija istoriniam palyginimui",[TOTAL]+sorted(set(data.Apskritis)-{TOTAL}),format_func=label,key="neb_territory")
+    show_chart(fig, comparison=True)
+    territory=st.selectbox(HISTORY_LABEL,[TOTAL]+sorted(set(data.Apskritis)-{TOTAL}),format_func=label,key="neb_territory")
     st.subheader(f"Istorinė dinamika – {label(territory)}")
     trend=data[data.Apskritis==territory].sort_values(["Metai","Mėnuo"])
     chart=go.Figure()
     for i,y in enumerate(sorted(trend.Metai.unique())):
         part=trend[trend.Metai==y]
         chart.add_trace(go.Scatter(x=part["Mėnuo"],y=part.Rodiklis,mode="lines+markers",name=f"{y} m.",
-            line=dict(color=COLORS[i%len(COLORS)],width=3),marker=dict(size=8),
+            line=dict(color=year_color(y),width=3),marker=dict(size=8),
             customdata=part[CUSTOM].to_numpy(),
             hovertemplate="<b>%{customdata[7]}</b><br>%{customdata[5]} m. %{customdata[6]}<br><br>Rodiklio reikšmė: <b>%{y:.2f}</b><br>"+DETAILS))
     plans=trend["Siektina reikšmė"].unique()
@@ -76,7 +75,7 @@ def render():
     else:
         for i,y in enumerate(sorted(trend.Metai.unique())):
             part=trend[trend.Metai==y]
-            chart.add_trace(go.Scatter(x=part["Mėnuo"],y=part["Siektina reikšmė"],name=f"Planas {y} m.",line=dict(color=COLORS[i%len(COLORS)],dash="dash")))
+            chart.add_trace(go.Scatter(x=part["Mėnuo"],y=part["Siektina reikšmė"],name=f"Planas {y} m.",line=dict(color=RED,dash="dash")))
     values=trend.Rodiklis.tolist()+list(plans)
     low,high=min(values),max(values)
     pad=max((high-low)*.15,.3)
@@ -85,7 +84,10 @@ def render():
         yaxis=dict(title="Rodiklio reikšmė (sk.)",range=[low-pad,high+pad],nticks=8,tickformat=".1f",gridcolor="#E5ECF6"),
         margin=dict(l=15,r=45,t=45,b=55),
         hoverlabel=dict(bgcolor="white",font_size=13,font_color="#203550",align="left"))
-    st.plotly_chart(chart,width="stretch",theme=None,config={"displaylogo":False})
-    with st.expander("Peržiūrėti pasirinkto laikotarpio skaičius ir metodiką"):
-        st.dataframe(period[["Apskritis","A","B","C","D","Rodiklis","Siektina reikšmė","Šaltinis"]],hide_index=True,width="stretch")
+    show_chart(chart)
+    with st.expander(TABLE_TITLE):
+        table = period[["Apskritis","A","B","C","D","Rodiklis","Siektina reikšmė"]].copy()
+        table["Apskritis"] = table["Apskritis"].map(label)
+        show_table(table.rename(columns={"Apskritis":"Teritorija / įstaiga", "Rodiklis":"Rodiklis (sk.)", "Siektina reikšmė":"Siektina reikšmė (sk.)"}))
         st.caption("Formulė: (A − (B − D) − C) / B. Kai B = 0, formulėje B pakeičiamas į 1. Šaltinis: istorinis monitoringas ir koordinatorių duomenys.")
+
