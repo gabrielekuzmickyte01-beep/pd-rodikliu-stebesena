@@ -2,6 +2,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from manual_status import status_text as manual_status_text
 from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
@@ -85,8 +86,20 @@ ird_datasets = {
     DRUGS_3Y_INDICATOR: "narkotiku_3_metu_istyrimas.csv",
     ASSETS_3Y_INDICATOR: "turto_3_metu_istyrimas.csv",
 }
+manual_datasets = {
+    **{name: ("reagavimas_ab.csv", category) for category, name in RESPONSE_INDICATORS.items()},
+    DISMISSALS_INDICATOR: ("atleistu_pareigunu_2026.csv", None),
+    NEBLAIVUS_INDICATOR: ("neblaiviu_vairuotoju_rodiklis.csv", None),
+    PADIS_INDICATOR: ("padis_rodiklis.csv", None),
+    FM1_INDICATOR: ("fm1_rodiklis.csv", None),
+    FITNESS_INDICATOR: ("fizinio_pasirengimo_rodiklis.csv", None),
+    KET_INDICATOR: ("prioritetiniu_ket_pazeidimu_rodiklis.csv", None),
+    BODYCAM_INDICATOR: ("bodycam_rodiklis.csv", None),
+}
 if indicator in ird_datasets:
     show_ird_status(ird_datasets[indicator], indicator)
+elif indicator in manual_datasets:
+    st.caption(manual_status_text(*manual_datasets[indicator]))
 
 if indicator == DRUGS_INDICATOR:
     render_drugs()
