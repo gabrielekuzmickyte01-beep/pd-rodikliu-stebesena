@@ -3,9 +3,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-from plotly.colors import sample_colorscale
 from plotly.subplots import make_subplots
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Prioritetiniai KET pažeidimai"
 CSV = Path(__file__).resolve().parent / "prioritetiniu_ket_pazeidimu_rodiklis.csv"
@@ -25,8 +26,6 @@ VALUE = "Rodiklio reikšmė"
 PLAN = "Siektina reikšmė"
 COMPONENTS = ["Prioritetiniai KET pažeidimai", "Neprioritetiniai KET pažeidimai", "PD KPV pažeidimai"]
 PCT = "Perskaičiuota reikšmė (proc.)"
-RED = "#C94B4B"
-COLORS = {2024: "#A8C5A0", 2025: "#36934C", 2026: "#00441B"}
 NOTE = "Nuo 2026 m. pasikeitė rodiklio metodika ir matavimo vienetas; rezultatai nėra tiesiogiai palyginami."
 
 
@@ -123,10 +122,9 @@ def comparison(period):
     q = int(period["Ketvirtis"].iloc[0])
     part = period.sort_values(VALUE, ascending=False).reset_index(drop=True)
     n = len(part)
-    colors = sample_colorscale("Greens", [float(x) for x in np.linspace(.98, .05, n)])
     data, hover = hover_data(part, year, "x")
     fig = go.Figure(go.Bar(x=part[VALUE], y=list(range(n)), orientation="h",
-                           marker_color=colors, width=.82, customdata=data,
+                           width=.82, customdata=data,
                            hovertemplate=hover))
     shapes, labels = [], []
     if year < 2026:
@@ -182,45 +180,28 @@ def period_table(period):
     return table
 
 
-def history(d):
-    fig = make_subplots(rows=1, cols=2, subplot_titles=["2024–2025 m. (proc.)", "2026 m. (sk.)"], horizontal_spacing=.12)
-    agencies = sorted(d["Įstaiga"].unique())
-    owners, settings = [], []
-    for i, agency in enumerate(agencies):
-        part = d[d["Įstaiga"] == agency].sort_values(["Metai", "Ketvirtis"])
-        for year in (2024, 2025, 2026):
-            year_data = part[part["Metai"] == year]
-            data, hover = hover_data(year_data, year, "y")
-            fig.add_trace(go.Scatter(x=year_data["Ketvirtis"], y=year_data[VALUE],
-                                     mode="lines+markers", name=f"{year} m.",
-                                     line=dict(color=COLORS[year], width=3), marker=dict(size=9),
-                                     customdata=data, hovertemplate=hover, visible=i == 0),
-                          row=1, col=1 if year < 2026 else 2)
-            owners.append(agency)
-        current = part[part["Metai"] == 2026]
-        plan = current[PLAN].iloc[0]
-        for col, target, label in ((1, 70, "70 %"), (2, plan, number(plan))):
-            fig.add_trace(go.Scatter(x=[1, 4], y=[target, target], mode="lines+text",
-                                     text=["", label], textposition="top left", textfont=dict(color=RED),
-                                     name="Siektina reikšmė", showlegend=col == 1,
-                                     line=dict(color=RED, width=2, dash="dash"),
-                                     hoverinfo="skip", visible=i == 0), row=1, col=col)
-            owners.append(agency)
-        settings.append({"title.text": f"Istorinė dinamika – {agency}",
-                         "yaxis2.range": [0, max(current[VALUE].max(), plan)*1.15]})
-    buttons = [dict(label=agency, method="update",
-                    args=[{"visible": [owner == agency for owner in owners]}, settings[i]])
-               for i, agency in enumerate(agencies)]
+def history(d, agency):
+    fig = make_subplots(rows=1, cols=2, subplot_titles=["2024–2025 m. (proc.)", "2026 m. (sk.)"], horizontal_spacing=.15)
+    part = d[d["Įstaiga"] == agency].sort_values(["Metai", "Ketvirtis"])
+    for year in (2024, 2025, 2026):
+        year_data = part[part["Metai"] == year]
+        data, hover = hover_data(year_data, year, "y")
+        fig.add_trace(go.Scatter(x=year_data["Ketvirtis"], y=year_data[VALUE],
+                                 mode="lines+markers", name=f"{year} m.",
+                                 line=dict(color=year_color(year), width=3), marker=dict(size=8),
+                                 customdata=data, hovertemplate=hover, connectgaps=False),
+                      row=1, col=1 if year < 2026 else 2)
+    current = part[part["Metai"] == 2026]
+    plan = current[PLAN].iloc[0]
+    for col, target, label in ((1, 70, "70 %"), (2, plan, number(plan))):
+        fig.add_hline(y=target, line_color=RED, line_width=2, line_dash="dash",
+                      annotation_text=f"Siektina reikšmė: {label}", annotation_position="top left",
+                      annotation_font_color=RED, row=1, col=col)
     fig.update_xaxes(tickmode="array", tickvals=list(QUARTERS), ticktext=list(QUARTERS.values()),
-                     range=[.8, 4.2], showgrid=False, title_text="Ataskaitinis laikotarpis")
+                     range=[.8, 4.2], title_text="Ataskaitinis ketvirtis")
     fig.update_yaxes(title_text="Rodiklio reikšmė (proc.)", ticksuffix=" %", range=[0, 100], row=1, col=1)
     fig.update_yaxes(title_text="Rodiklio reikšmė (sk.)", tickformat=",.0f",
-                     range=settings[0]["yaxis2.range"], row=1, col=2)
-    fig.update_layout(title=dict(text=settings[0]["title.text"], x=.5), template="plotly_white",
-                      height=600, font=dict(size=14, color="#24364B"), separators=", ",
-                      updatemenus=[dict(buttons=buttons, direction="down", x=0, y=1.24, xanchor="left", active=0)],
-                      legend=dict(orientation="h", x=.5, xanchor="center", y=-.2),
-                      margin=dict(l=80, r=60, t=150, b=110))
+                     range=[0, max(current[VALUE].max(), plan)*1.15], row=1, col=2)
     return fig
 
 
@@ -240,17 +221,18 @@ def render():
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="ket_quarter")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
-    st.plotly_chart(comparison(period), width="stretch", theme=None, config={"displaylogo": False})
+    st.subheader("Apskričių VPK palyginimas")
+    show_chart(comparison(period), comparison=True)
     st.caption("Raudonas punktyras – metinė siektina reikšmė (2024–2025 m. 70 %, 2026 m. individualus VPK planas).")
-    st.plotly_chart(history(d), width="stretch", theme=None, config={"displaylogo": False})
+    territory = st.selectbox(HISTORY_LABEL, sorted(d["Įstaiga"].unique()), key="ket_territory")
+    st.subheader(f"Istorinė dinamika – {territory}")
+    show_chart(history(d, territory))
     st.caption(NOTE)
-    with st.expander("Peržiūrėti laikotarpio skaičius ir metodiką"):
+    with st.expander(TABLE_TITLE):
         table = period_table(period)
-        st.dataframe(table, hide_index=True, width="stretch")
-        st.download_button("Atsisiųsti laikotarpio duomenis (CSV)",
-                           data=table.to_csv(index=False).encode("utf-8-sig"),
-                           file_name=f"prioritetiniai_ket_{year}_{quarter}_ketv.csv", mime="text/csv")
+        show_table(table)
         if year < 2026:
             st.caption("Formulė: (A − C) / (A + B − C) × 100. A – prioritetiniai, B – neprioritetiniai, C – PD KPV pažeidimai (atimami).")
         else:
             st.caption("Rodiklis – ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius. Individualus metinis VPK planas.")
+
