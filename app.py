@@ -2,13 +2,13 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+                             TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 st.set_page_config(page_title="Policijos veiklos rodiklių stebėsena", page_icon="📊", layout="wide")
 
 MONTHS = {1: "Sausis", 2: "Vasaris", 3: "Kovas", 4: "Balandis", 5: "Gegužė", 6: "Birželis", 7: "Liepa", 8: "Rugpjūtis", 9: "Rugsėjis", 10: "Spalis", 11: "Lapkritis", 12: "Gruodis"}
 GREEN = "#287b59"
-ORANGE = "#e17b35"
-YEAR_COLORS = {2024: "#5772cf", 2025: "#db684b", 2026: "#1d9575"}
 
 @st.cache_data(ttl=300)
 def load_data(file_version):
@@ -32,8 +32,8 @@ except Exception as exc:
     st.stop()
 
 st.title("Policijos veiklos rodiklių stebėsena")
-st.caption("Viešai skelbiami IRD duomenys · bandomoji versija")
-st.info("Duomenys kaupiamieji: pasirinkus, pavyzdžiui, rugsėjį, rodomas laikotarpis nuo sausio iki rugsėjo. Tai nėra vien rugsėjo mėnesio rezultatai.", icon="ℹ️")
+st.caption("IRD ir rodiklių koordinatorių duomenys · bandomoji versija")
+st.info("Duomenys kaupiamieji: pasirinkus laikotarpio pabaigą, rodomi rezultatai nuo metų pradžios. Istorinėje dinamikoje rodomi visi turimi laikotarpiai.", icon="ℹ️")
 
 from drugs_ui import INDICATOR as DRUGS_INDICATOR, render as render_drugs
 from drugs_3y_ui import INDICATOR as DRUGS_3Y_INDICATOR, render as render_drugs_3y
@@ -123,17 +123,15 @@ if indicator == BODYCAM_INDICATOR:
     render_bodycam()
     st.stop()
 subset = df.loc[df["indicator"] == indicator].copy()
+st.subheader(indicator)
 
-col_year, col_month, col_territory = st.columns([1, 1, 2])
+col_year, col_month = st.columns(2)
 with col_year:
     years = sorted(subset["year"].unique().tolist(), reverse=True)
     year = st.selectbox("Metai", years)
 with col_month:
     months = sorted(subset.loc[subset["year"] == year, "month"].unique().tolist(), reverse=True)
     month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m])
-with col_territory:
-    territories = ["Visa Lietuva"] + sorted([t for t in subset["territory"].unique() if t != "Visa Lietuva"])
-    territory = st.selectbox("Teritorija / įstaiga istoriniam palyginimui", territories, format_func=lambda value: "Policijos sistemos" if value == "Visa Lietuva" else value)
 
 period = subset[(subset["year"] == year) & (subset["month"] == month)]
 country = period.loc[period["territory"] == "Visa Lietuva"]
@@ -144,19 +142,6 @@ country_value = float(country.iloc[0]["value"])
 is_duration = country.iloc[0]["unit"] == "dienos"
 unit = "d." if is_duration else "%"
 
-selected_record = period.loc[period["territory"] == territory]
-if len(selected_record) != 1:
-    st.error("Pasirinktai teritorijai nėra duomenų.")
-    st.stop()
-selected_record = selected_record.iloc[0]
-
-c1, c2, c3 = st.columns(3)
-c1.metric("Pasirinktos teritorijos / įstaigos rodiklis", "Neskaičiuojama" if pd.isna(selected_record["value"]) else (f"{float(selected_record['value']):.2f} d." if is_duration else f"{float(selected_record['value']):.1f} %"))
-c2.metric("Policijos sistemos rodiklis", f"{country_value:.2f} d." if is_duration else f"{country_value:.1f} %")
-diff = float(selected_record["value"]) - country_value if pd.notna(selected_record["value"]) else float("nan")
-c3.metric("Skirtumas nuo plano ribos (140 d.)" if is_duration else "Skirtumas nuo bendro rodiklio", "Neskaičiuojama" if pd.isna(selected_record["value"]) and is_duration else (f"{float(selected_record['value']) - 140:+.2f} d." if is_duration else ("Neskaičiuojama" if pd.isna(diff) else f"{diff:+.1f} proc. p.")))
-if is_duration:
-    st.caption("Kuo mažesnė tyrimo trukmė, tuo geriau. Planas – ne daugiau kaip 140 kalendorinių dienų. LKPB reikšmei naudojama IRD „Polic. įstaigos“ eilutė.")
 
 st.subheader("Apskričių VPK, LKPB ir PD prie VRM palyginimas")
 counties = period.loc[(period["territory"] != "Visa Lietuva") & period["value"].notna()].sort_values("value", ascending=True).copy()
@@ -171,25 +156,42 @@ else:
     extras = counties[["registered", "investigated", "remaining"]].to_numpy()
 bar_colors = (["#4caa7c" if v <= 140 else "#d45b56" for v in counties["value"]]
               if is_duration else None)
-fig_bar.add_trace(go.Bar(x=counties["value"], y=counties["territory"], orientation="h", marker=dict(color=bar_colors) if is_duration else dict(color=counties["value"], colorscale="Greens", showscale=False), customdata=extras, hovertemplate=hover))
+fig_bar.add_trace(go.Bar(x=counties["value"], y=counties["territory"].map(territory_label), orientation="h", marker=dict(color=bar_colors) if is_duration else dict(color=counties["value"], colorscale="Greens", showscale=False), customdata=extras, hovertemplate=hover))
 if is_duration:
     fig_bar.add_vline(x=country_value, line_dash="dash", line_color=ORANGE, line_width=2)
-    fig_bar.add_vline(x=140, line_dash="dot", line_color="#c62828", line_width=2)
+    fig_bar.add_vline(x=140, line_dash="dash", line_color=RED, line_width=2)
     fig_bar.add_annotation(x=country_value, y=1.17, xref="x", yref="paper",
                            text=f"Policijos sistema: {country_value:.2f} d.",
-                           showarrow=False, xanchor="center", font=dict(color="#c86a26", size=12))
+                           showarrow=False, xanchor="center", font=dict(color=ORANGE, size=12))
     fig_bar.add_annotation(x=140, y=1.06, xref="x", yref="paper",
                            text="Plano riba: 140 d.",
-                           showarrow=False, xanchor="center", font=dict(color="#c62828", size=12))
+                           showarrow=False, xanchor="center", font=dict(color=RED, size=12))
 else:
     fig_bar.add_vline(x=country_value, line_dash="dash", line_color=ORANGE, line_width=2,
-                      annotation_text=f"Visa Lietuva: {country_value:.1f} %", annotation_position="top")
+                      annotation_text=f"Policijos sistema: {country_value:.1f} %", annotation_position="top")
 fig_bar.update_layout(template="plotly_white", height=510, xaxis_title="Vidutinė trukmė (kalendorinėmis dienomis)" if is_duration else "Ištyrimo rodiklis (%)", yaxis_title="", margin=dict(l=5, r=20, t=105 if is_duration else 35, b=35), showlegend=False)
 fig_bar.update_xaxes(rangemode="tozero")
-st.plotly_chart(fig_bar, width="stretch", theme=None, config={"displaylogo": False})
+show_chart(fig_bar, comparison=True, semantic_colors=is_duration)
 st.caption("Oranžinė linija – Policijos sistemos rodiklis; raudona – 140 d. plano riba. Žalia spalva reiškia, kad planas pasiektas, raudona – viršytas. LKPB rodoma pagal IRD „Polic. įstaigos“ eilutę." if is_duration else "Oranžinė punktyrinė linija – IRD policijos sistemos rodiklis („Polic. įstaigos“). Bendro rodiklio papildomai nesumuojame su įstaigų reikšmėmis.")
 
-st.subheader(f"Istorinė dinamika – {'Policijos sistemos' if territory == 'Visa Lietuva' else territory}")
+territories = ["Visa Lietuva"] + sorted([t for t in subset["territory"].unique() if t != "Visa Lietuva"])
+territory = st.selectbox(HISTORY_LABEL, territories, format_func=territory_label)
+selected_record = period.loc[period["territory"] == territory]
+if len(selected_record) != 1:
+    st.error("Pasirinktai teritorijai nėra duomenų.")
+    st.stop()
+selected_record = selected_record.iloc[0]
+
+c1, c2, c3 = st.columns(3)
+c1.metric("Pasirinktos teritorijos / įstaigos rodiklis", "Neskaičiuojama" if pd.isna(selected_record["value"]) else (f"{float(selected_record['value']):.2f} d." if is_duration else f"{float(selected_record['value']):.1f} %"))
+c2.metric("Policijos sistemos rodiklis", f"{country_value:.2f} d." if is_duration else f"{country_value:.1f} %")
+diff = float(selected_record["value"]) - country_value if pd.notna(selected_record["value"]) else float("nan")
+c3.metric("Skirtumas nuo plano ribos (140 d.)" if is_duration else "Skirtumas nuo bendro rodiklio", "Neskaičiuojama" if pd.isna(selected_record["value"]) and is_duration else (f"{float(selected_record['value']) - 140:+.2f} d." if is_duration else ("Neskaičiuojama" if pd.isna(diff) else f"{diff:+.1f} proc. p.")))
+if is_duration:
+    st.caption("Kuo mažesnė tyrimo trukmė, tuo geriau. Planas – ne daugiau kaip 140 kalendorinių dienų. LKPB reikšmei naudojama IRD „Polic. įstaigos“ eilutė.")
+
+
+st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
 trend = subset[subset["territory"] == territory].sort_values(["year", "month"])
 fig_line = go.Figure()
 for y in sorted(trend["year"].unique()):
@@ -200,18 +202,18 @@ for y in sorted(trend["year"].unique()):
     else:
         custom = part[["registered", "investigated", "remaining"]].to_numpy()
         hover_line = f"<b>{y} m.</b><br>Iki mėnesio: %{{x}}<br>Ištyrimo rodiklis: %{{y:.1f}} %<br>Registruota: %{{customdata[0]:.0f}}<br>Ištirta: %{{customdata[1]:.0f}}<br>Iš ankstesnių laikotarpių ištirta: %{{customdata[2]:.0f}}<extra></extra>"
-    fig_line.add_trace(go.Scatter(x=part["month"], y=part["value"], mode="lines+markers", name=f"{y} m.", line=dict(width=3, color=YEAR_COLORS.get(y)), marker=dict(size=7), customdata=custom, hovertemplate=hover_line))
+    fig_line.add_trace(go.Scatter(x=part["month"], y=part["value"], mode="lines+markers", name=f"{y} m.", line=dict(width=3, color=year_color(y)), marker=dict(size=7), customdata=custom, hovertemplate=hover_line))
 if is_duration:
-    fig_line.add_hline(y=140, line_dash="dash", line_color="#c62828", line_width=2,
+    fig_line.add_hline(y=140, line_dash="dash", line_color=RED, line_width=2,
                        annotation_text="Plano riba: 140 d.", annotation_position="top right")
 fig_line.update_layout(template="plotly_white", height=460, xaxis=dict(title="Ataskaitinis mėnuo (kaupiamasis laikotarpis)", tickmode="array", tickvals=list(MONTHS), ticktext=[m[:3] for m in MONTHS.values()], range=[0.5,12.5]), yaxis=dict(title="Vidutinė trukmė (kalendorinėmis dienomis)" if is_duration else "Ištyrimo rodiklis (%)", autorange=True, rangemode="normal" if is_duration else "tozero"), margin=dict(l=15,r=25,t=50 if is_duration else 30,b=40), legend_title="Metai")
-st.plotly_chart(fig_line, width="stretch", theme=None, config={"displaylogo": False})
+show_chart(fig_line)
 
-with st.expander("Peržiūrėti pasirinkto laikotarpio skaičius ir šaltinio pastabas"):
+with st.expander(TABLE_TITLE):
     columns = ["territory", "value", "unit"] + (["change_days", "case_count"] if is_duration else ["registered", "investigated", "remaining"])
     table = period[columns].sort_values("territory").rename(columns={"territory": "Teritorija / įstaiga", "value": "Rodiklio reikšmė", "unit": "Matavimo vienetas", "change_days": "Pokytis (dienomis)", "case_count": "Nusikalstamų veikų skaičius", "registered": "Užregistruota", "investigated": "Ištirta", "remaining": "Iš ankstesnių laikotarpių ištirta"}).copy()
-    table["Teritorija / įstaiga"] = table["Teritorija / įstaiga"].replace({"Visa Lietuva": "Policijos sistemos"})
-    st.dataframe(table, hide_index=True, width="stretch")
+    table["Teritorija / įstaiga"] = table["Teritorija / įstaiga"].map(territory_label)
+    show_table(table)
     if is_duration:
         st.caption("Tyrimo trukmė pateikiama kalendorinėmis dienomis. Ataskaitos stulpelio „nusikalstamų veikų skaičius“ tiksli metodinė apibrėžtis turi būti patvirtinta prieš oficialų naudojimą. LKPB reikšmė imama iš „Polic. įstaigos“ eilutės.")
     else:
@@ -219,3 +221,4 @@ with st.expander("Peržiūrėti pasirinkto laikotarpio skaičius ir šaltinio pa
 
 st.divider()
 st.caption("Prototipas, skirtas viešų IRD ataskaitų duomenims vizualizuoti. Automatinė IRD patikra suplanuota kasdien per GitHub Actions. Naujai paskelbti duomenys matomi tik po sėkmingos patikros ir CSV atnaujinimo; tikrinimo rezultatus galima stebėti GitHub Actions skiltyje.")
+
