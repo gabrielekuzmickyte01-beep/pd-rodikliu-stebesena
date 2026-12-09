@@ -1,0 +1,479 @@
+{
+  "timestamp_utc": "2026-12-09T08:21:52.087276+00:00",
+  "dataset": "turto_3_metu_istyrimas.csv",
+  "run_id": "48260079576",
+  "run_attempt": "1",
+  "base_commit": "39eb6eab46ae763db771bc4a5ac9749b63e99e15",
+  "changes": [
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2024",
+        "month": "1",
+        "territory": "Klaipėdos aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "93.33333333333333",
+          "new": "93.33333333333331"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2024",
+        "month": "10",
+        "territory": "Klaipėdos aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "34.883720930232556",
+          "new": "34.88372093023256"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2024",
+        "month": "11",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "52.307692307692314",
+          "new": "52.30769230769232"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2024",
+        "month": "6",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "45.714285714285715",
+          "new": "45.71428571428572"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "1",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "233.33333333333334",
+          "new": "233.33333333333331"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "2",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "233.33333333333334",
+          "new": "233.33333333333331"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "3",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "233.33333333333334",
+          "new": "233.33333333333331"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "4",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "58.156028368794324",
+          "new": "58.15602836879432"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "6",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "59.154929577464785",
+          "new": "59.15492957746479"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "6",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "48.484848484848484",
+          "new": "48.48484848484848"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "7",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "48.484848484848484",
+          "new": "48.48484848484848"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2025",
+        "month": "8",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "48.484848484848484",
+          "new": "48.48484848484848"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Alytaus aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Alytaus aps.",
+        "A_3y": "2.0",
+        "B_3y": "2.0",
+        "C_3y": "0.0",
+        "value": "100.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Kauno aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Kauno aps.",
+        "A_3y": "4.0",
+        "B_3y": "8.0",
+        "C_3y": "0.0",
+        "value": "50.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Klaipėdos aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Klaipėdos aps.",
+        "A_3y": "73.0",
+        "B_3y": "74.0",
+        "C_3y": "0.0",
+        "value": "98.64864864864865"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "LKPB"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "LKPB",
+        "A_3y": "10.0",
+        "B_3y": "10.0",
+        "C_3y": "0.0",
+        "value": "100.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Marijampolės aps.",
+        "A_3y": "8.0",
+        "B_3y": "3.0",
+        "C_3y": "0.0",
+        "value": "266.66666666666663"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "PD prie VRM"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "PD prie VRM",
+        "A_3y": "0.0",
+        "B_3y": "0.0",
+        "C_3y": "0.0",
+        "value": ""
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Panevėžio aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Panevėžio aps.",
+        "A_3y": "0.0",
+        "B_3y": "2.0",
+        "C_3y": "0.0",
+        "value": "0.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Policijos sistemos",
+        "A_3y": "112.0",
+        "B_3y": "128.0",
+        "C_3y": "0.0",
+        "value": "87.5"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Tauragės aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Tauragės aps.",
+        "A_3y": "1.0",
+        "B_3y": "0.0",
+        "C_3y": "0.0",
+        "value": ""
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Telšių aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Telšių aps.",
+        "A_3y": "0.0",
+        "B_3y": "1.0",
+        "C_3y": "0.0",
+        "value": "0.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Utenos aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Utenos aps.",
+        "A_3y": "1.0",
+        "B_3y": "1.0",
+        "C_3y": "0.0",
+        "value": "100.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Vilniaus aps.",
+        "A_3y": "11.0",
+        "B_3y": "23.0",
+        "C_3y": "0.0",
+        "value": "47.82608695652174"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Šiaulių aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "11",
+        "territory": "Šiaulių aps.",
+        "A_3y": "2.0",
+        "B_3y": "4.0",
+        "C_3y": "0.0",
+        "value": "50.0"
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "5",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "120.43010752688173",
+          "new": "120.43010752688171"
+        }
+      }
+    },
+    {
+      "key": {
+        "indicator": "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc.",
+        "year": "2026",
+        "month": "6",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "changed",
+      "fields": {
+        "value": {
+          "old": "120.43010752688173",
+          "new": "120.43010752688171"
+        }
+      }
+    }
+  ]
+}
