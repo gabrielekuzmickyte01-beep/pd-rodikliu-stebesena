@@ -1,12 +1,12 @@
 {
   "dataset": "narkotiku_3_metu_istyrimas.csv",
-  "sha256": "895a9d865ae9f3395bea37ad92c64e6c7211e74807c520dba7ab1a91ba4c9c2c",
-  "last_successful_run_utc": "2026-12-08T06:49:41.706221+00:00",
-  "run_id": "48005348294",
+  "sha256": "d1493d4099da74d300cd0fca89623a2d94a58cff8d3564b332099c20c100a44e",
+  "last_successful_run_utc": "2026-12-09T07:22:24.600922+00:00",
+  "run_id": "48251336765",
   "indicators": {
     "narkotiku_3_metu_istyrimas.csv": {
-      "latest_period": "2026-10",
-      "last_data_change_utc": "2026-11-20T12:25:49+00:00"
+      "latest_period": "2026-11",
+      "last_data_change_utc": "2026-12-09T07:22:24.600922+00:00"
     }
   }
 }

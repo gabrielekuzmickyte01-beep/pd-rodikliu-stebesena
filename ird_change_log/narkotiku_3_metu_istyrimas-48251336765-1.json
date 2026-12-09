@@ -1,0 +1,321 @@
+{
+  "timestamp_utc": "2026-12-09T07:22:24.560544+00:00",
+  "dataset": "narkotiku_3_metu_istyrimas.csv",
+  "run_id": "48251336765",
+  "run_attempt": "1",
+  "base_commit": "02194d601af112ecb6ce38d8be78397b5edae11a",
+  "changes": [
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Alytaus aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Alytaus aps.",
+        "investigated_year_1": "22.0",
+        "investigated_year_2": "12.0",
+        "investigated_current": "16.0",
+        "registered_year_1": "14.0",
+        "registered_year_2": "13.0",
+        "registered_current": "40.0",
+        "investigated_3y": "50.0",
+        "registered_3y": "67.0",
+        "value": "74.63"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Kauno aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Kauno aps.",
+        "investigated_year_1": "123.0",
+        "investigated_year_2": "112.0",
+        "investigated_current": "86.0",
+        "registered_year_1": "143.0",
+        "registered_year_2": "149.0",
+        "registered_current": "162.0",
+        "investigated_3y": "321.0",
+        "registered_3y": "454.0",
+        "value": "70.7"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Klaipėdos aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Klaipėdos aps.",
+        "investigated_year_1": "72.0",
+        "investigated_year_2": "56.0",
+        "investigated_current": "75.0",
+        "registered_year_1": "70.0",
+        "registered_year_2": "81.0",
+        "registered_current": "111.0",
+        "investigated_3y": "203.0",
+        "registered_3y": "262.0",
+        "value": "77.48"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "LKPB"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "LKPB",
+        "investigated_year_1": "12.0",
+        "investigated_year_2": "17.0",
+        "investigated_current": "16.0",
+        "registered_year_1": "13.0",
+        "registered_year_2": "18.0",
+        "registered_current": "24.0",
+        "investigated_3y": "45.0",
+        "registered_3y": "55.0",
+        "value": "81.82"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Marijampolės aps.",
+        "investigated_year_1": "64.0",
+        "investigated_year_2": "56.0",
+        "investigated_current": "29.0",
+        "registered_year_1": "60.0",
+        "registered_year_2": "53.0",
+        "registered_current": "72.0",
+        "investigated_3y": "149.0",
+        "registered_3y": "185.0",
+        "value": "80.54"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "PD prie VRM"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "PD prie VRM",
+        "investigated_year_1": "0.0",
+        "investigated_year_2": "1.0",
+        "investigated_current": "1.0",
+        "registered_year_1": "1.0",
+        "registered_year_2": "1.0",
+        "registered_current": "1.0",
+        "investigated_3y": "2.0",
+        "registered_3y": "3.0",
+        "value": "66.67"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Panevėžio aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Panevėžio aps.",
+        "investigated_year_1": "9.0",
+        "investigated_year_2": "36.0",
+        "investigated_current": "41.0",
+        "registered_year_1": "25.0",
+        "registered_year_2": "43.0",
+        "registered_current": "60.0",
+        "investigated_3y": "86.0",
+        "registered_3y": "128.0",
+        "value": "67.19"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Policijos sistemos"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Policijos sistemos",
+        "investigated_year_1": "545.0",
+        "investigated_year_2": "588.0",
+        "investigated_current": "515.0",
+        "registered_year_1": "663.0",
+        "registered_year_2": "729.0",
+        "registered_current": "836.0",
+        "investigated_3y": "1648.0",
+        "registered_3y": "2228.0",
+        "value": "73.97"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Tauragės aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Tauragės aps.",
+        "investigated_year_1": "41.0",
+        "investigated_year_2": "40.0",
+        "investigated_current": "17.0",
+        "registered_year_1": "46.0",
+        "registered_year_2": "39.0",
+        "registered_current": "40.0",
+        "investigated_3y": "98.0",
+        "registered_3y": "125.0",
+        "value": "78.4"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Telšių aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Telšių aps.",
+        "investigated_year_1": "10.0",
+        "investigated_year_2": "9.0",
+        "investigated_current": "14.0",
+        "registered_year_1": "13.0",
+        "registered_year_2": "14.0",
+        "registered_current": "32.0",
+        "investigated_3y": "33.0",
+        "registered_3y": "59.0",
+        "value": "55.93"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Utenos aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Utenos aps.",
+        "investigated_year_1": "24.0",
+        "investigated_year_2": "30.0",
+        "investigated_current": "24.0",
+        "registered_year_1": "35.0",
+        "registered_year_2": "33.0",
+        "registered_current": "28.0",
+        "investigated_3y": "78.0",
+        "registered_3y": "96.0",
+        "value": "81.25"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Vilniaus aps.",
+        "investigated_year_1": "143.0",
+        "investigated_year_2": "180.0",
+        "investigated_current": "151.0",
+        "registered_year_1": "208.0",
+        "registered_year_2": "228.0",
+        "registered_current": "217.0",
+        "investigated_3y": "474.0",
+        "registered_3y": "653.0",
+        "value": "72.59"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Šiaulių aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Šiaulių aps.",
+        "investigated_year_1": "25.0",
+        "investigated_year_2": "39.0",
+        "investigated_current": "45.0",
+        "registered_year_1": "35.0",
+        "registered_year_2": "57.0",
+        "registered_current": "49.0",
+        "investigated_3y": "109.0",
+        "registered_3y": "141.0",
+        "value": "77.3"
+      }
+    }
+  ]
+}
