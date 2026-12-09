@@ -1,12 +1,12 @@
 {
   "dataset": "narkotiku_rodiklis.csv",
-  "sha256": "b4ac4a12b524f1417b5b5611c173916fb6dfa7b87bd7ddd30e1e0ce814ef732d",
-  "last_successful_run_utc": "2026-12-08T06:28:07.409527+00:00",
-  "run_id": "48002418425",
+  "sha256": "a14babafef8b5a03c60de558d6135a057f5ef1fcd76bd9cea9440683243745d1",
+  "last_successful_run_utc": "2026-12-09T07:12:26.584687+00:00",
+  "run_id": "48249963460",
   "indicators": {
     "narkotiku_rodiklis.csv": {
-      "latest_period": "2026-10",
-      "last_data_change_utc": "2026-12-02T13:02:04+00:00"
+      "latest_period": "2026-11",
+      "last_data_change_utc": "2026-12-09T07:12:26.584687+00:00"
     }
   }
 }

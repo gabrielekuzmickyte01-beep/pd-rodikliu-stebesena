@@ -1,0 +1,243 @@
+{
+  "timestamp_utc": "2026-12-09T07:12:26.552940+00:00",
+  "dataset": "narkotiku_rodiklis.csv",
+  "run_id": "48249963460",
+  "run_attempt": "1",
+  "base_commit": "7e2a9a76374a3796a58eeade71a9855a1db524e8",
+  "changes": [
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Alytaus aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Alytaus aps.",
+        "previous_total": "14.0",
+        "current_total": "40.0",
+        "growth_percent": "185.71"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Kauno aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Kauno aps.",
+        "previous_total": "149.0",
+        "current_total": "162.0",
+        "growth_percent": "8.72"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Klaipėdos aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Klaipėdos aps.",
+        "previous_total": "74.0",
+        "current_total": "111.0",
+        "growth_percent": "50.0"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "LKPB"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "LKPB",
+        "previous_total": "16.0",
+        "current_total": "24.0",
+        "growth_percent": "50.0"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Marijampolės aps.",
+        "previous_total": "52.0",
+        "current_total": "72.0",
+        "growth_percent": "38.46"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "PD prie VRM"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "PD prie VRM",
+        "previous_total": "1.0",
+        "current_total": "1.0",
+        "growth_percent": "0.0"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Panevėžio aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Panevėžio aps.",
+        "previous_total": "39.0",
+        "current_total": "60.0",
+        "growth_percent": "53.85"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Tauragės aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Tauragės aps.",
+        "previous_total": "37.0",
+        "current_total": "40.0",
+        "growth_percent": "8.11"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Telšių aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Telšių aps.",
+        "previous_total": "11.0",
+        "current_total": "32.0",
+        "growth_percent": "190.91"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Utenos aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Utenos aps.",
+        "previous_total": "31.0",
+        "current_total": "28.0",
+        "growth_percent": "-9.68"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Vilniaus aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Vilniaus aps.",
+        "previous_total": "220.0",
+        "current_total": "217.0",
+        "growth_percent": "-1.36"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Visa Lietuva"
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Visa Lietuva",
+        "previous_total": "696.0",
+        "current_total": "836.0",
+        "growth_percent": "20.11"
+      }
+    },
+    {
+      "key": {
+        "year": "2026",
+        "month": "11",
+        "territory": "Šiaulių aps."
+      },
+      "operation": "added",
+      "old": null,
+      "new": {
+        "year": "2026",
+        "month": "11",
+        "quarter": "4",
+        "territory": "Šiaulių aps.",
+        "previous_total": "52.0",
+        "current_total": "49.0",
+        "growth_percent": "-5.77"
+      }
+    }
+  ]
+}
