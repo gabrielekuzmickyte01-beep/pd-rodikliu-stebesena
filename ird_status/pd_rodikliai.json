@@ -1,24 +1,24 @@
 {
   "dataset": "pd_rodikliai.csv",
-  "sha256": "649287449b1197cf40435b731ab51bd3193f684f9c8e2ae4990003dcd6d2ea0f",
-  "last_successful_run_utc": "2026-12-07T06:23:25.534592+00:00",
-  "run_id": "47763276111",
+  "sha256": "8e9383b8c7643e4e6d067e6702872c484956f2ef3df311139c7e7e05d1356ed3",
+  "last_successful_run_utc": "2026-12-10T06:54:12.667098+00:00",
+  "run_id": "48491010615",
   "indicators": {
     "Ištirtų nusikalstamų veikų, padarytų elektroninėje erdvėje, dalis": {
-      "latest_period": "2026-10",
-      "last_data_change_utc": "2026-11-19T14:35:43+00:00"
+      "latest_period": "2026-11",
+      "last_data_change_utc": "2026-12-10T06:54:12.667098+00:00"
     },
     "Nusikalstamos veikos, kurių metu nuo fizinio ar seksualinio smurto nukentėjo vaikai": {
-      "latest_period": "2026-10",
-      "last_data_change_utc": "2026-11-20T06:11:13+00:00"
+      "latest_period": "2026-11",
+      "last_data_change_utc": "2026-12-10T06:54:12.667098+00:00"
     },
     "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis": {
-      "latest_period": "2026-10",
-      "last_data_change_utc": "2026-11-19T14:35:43+00:00"
+      "latest_period": "2026-11",
+      "last_data_change_utc": "2026-12-10T06:54:12.667098+00:00"
     },
     "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis": {
-      "latest_period": "2026-10",
-      "last_data_change_utc": "2026-12-03T07:32:16.865339+00:00"
+      "latest_period": "2026-11",
+      "last_data_change_utc": "2026-12-10T06:54:12.667098+00:00"
     }
   }
 }
