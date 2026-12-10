@@ -8,6 +8,8 @@ import streamlit as st
 from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
+from ird_plans import comparison_plan, history_plan, plan_caption, target
+
 INDICATOR = "Užregistruotų nusikaltimų, susijusių su narkotinių ir psichotropinių medžiagų platinimu, skaičiaus didėjimas"
 CSV = Path(__file__).resolve().parent / "narkotiku_rodiklis.csv"
 MONTHS = {1: "Sausis", 2: "Vasaris", 3: "Kovas", 4: "Balandis", 5: "Gegužė",
@@ -80,7 +82,10 @@ def draw_bar(period, country_value):
     figure.update_layout(template="plotly_white", height=510, showlegend=False,
                          xaxis_title="Pokytis, palyginti su ankstesniais metais (%)",
                          yaxis_title="", margin=dict(l=5, r=30, t=50, b=35))
+    year = int(period.year.iloc[0])
+    comparison_plan(figure, "growth", year, shown.territory.tolist())
     show_chart(figure, comparison=True, semantic_colors=True)
+    st.caption(plan_caption("growth",year))
     unavailable = counties[counties["growth_percent"].isna()]["territory"].tolist()
     if unavailable:
         st.caption("Neapskaičiuotas procentas (ankstesnių metų reikšmė 0): " + ", ".join(unavailable))
@@ -118,6 +123,8 @@ def draw_trend(data, territory, metric):
     )
     if is_growth:
         figure.add_hline(y=0, line_dash="dot", line_color="#909090", line_width=1)
+    if is_growth:
+        history_plan(figure, "growth", data.year.unique(), territory)
     figure.update_layout(**layout)
     show_chart(figure)
 
@@ -176,6 +183,7 @@ def render():
         table = period[["territory", "previous_total", "current_total", "growth_percent"]].sort_values("territory").copy()
         table["territory"] = table["territory"].replace({"Visa Lietuva": "Policijos sistemos"})
         table = table.rename(columns={"territory": "Teritorija / įstaiga", "previous_total": "Ankstesnių metų skaičius", "current_total": "Einamųjų metų skaičius", "growth_percent": "Pokytis (%)"})
+        table["Siektina reikšmė (%)"] = target("growth",year)
         show_table(table)
         st.caption("R-07-011-11-02-01-06. Formulė: (einamųjų metų skaičius – ankstesnių metų skaičius) / "
                    "ankstesnių metų skaičius × 100. BK 260, BK 260¹, BK 261 str.; EK-ITĮ 12 psl. "

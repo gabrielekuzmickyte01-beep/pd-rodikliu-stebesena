@@ -8,6 +8,8 @@ import streamlit as st
 from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
+from ird_plans import comparison_plan, history_plan, plan_caption, target
+
 INDICATOR = "Per trejus metus policijos ištirtų nusikaltimų, susijusių su narkotinių ir psichotropinių medžiagų platinimu ir kontrabanda, dalis, proc."
 CSV = Path(__file__).resolve().parent / "narkotiku_3_metu_istyrimas.csv"
 MONTHS = {1: "Sausis", 2: "Vasaris", 3: "Kovas", 4: "Balandis", 5: "Gegužė", 6: "Birželis", 7: "Liepa", 8: "Rugpjūtis", 9: "Rugsėjis", 10: "Spalis", 11: "Lapkritis", 12: "Gruodis"}
@@ -80,7 +82,9 @@ def render():
     if pd.notna(national):
         figure.add_vline(x=national, line_dash="dash", line_color=ORANGE, annotation_text=f"Policijos sistemos: {national:.2f} %")
     figure.update_layout(template="plotly_white", height=570, xaxis_title="Per trejus metus ištirtų nusikaltimų dalis (%)", yaxis_title="", margin=dict(l=5, r=25, t=50, b=35), showlegend=False)
+    comparison_plan(figure, "drugs_3y", year, comparison.territory.tolist())
     show_chart(figure, comparison=True)
+    st.caption(plan_caption("drugs_3y",year))
     st.caption("Oranžinė linija – oficialus bendras Policijos sistemos rodiklis. Įstaigų procentai nesumuojami.")
 
     territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
@@ -116,6 +120,7 @@ def render():
         xaxis=dict(title="Ataskaitinio laikotarpio pabaiga", tickmode="array", tickvals=list(MONTHS), ticktext=[name[:3] for name in MONTHS.values()], range=[0.5, 12.5]),
         yaxis_title="Ištirtų nusikaltimų dalis (%)",
         margin=dict(l=15, r=25, t=30, b=45), legend_title="Metai / įstaiga")
+    history_plan(trend, "drugs_3y", data.year.unique(), territory)
     show_chart(trend)
     if len(data.year.unique()) < 3:
         st.caption("Šiuo metu istoriniame grafike matomi tik CSV turimi metai. 2024 ir 2025 m. linijos atsiras įkėlus jų apskaičiuotas reikšmes.")
@@ -123,6 +128,7 @@ def render():
     with st.expander(TABLE_TITLE):
         table = period[["territory", "investigated_year_1", "investigated_year_2", "investigated_current", "registered_year_1", "registered_year_2", "registered_current", "investigated_3y", "registered_3y", "value"]].sort_values("territory")
         table = table.rename(columns={"territory": "Teritorija / įstaiga", "investigated_year_1": "Ištirta pirmaisiais metais", "investigated_year_2": "Ištirta antraisiais metais", "investigated_current": "Ištirta einamaisiais metais", "registered_year_1": "Užregistruota pirmaisiais metais", "registered_year_2": "Užregistruota antraisiais metais", "registered_current": "Užregistruota einamaisiais metais", "investigated_3y": "Ištirta per 3 metus", "registered_3y": "Užregistruota per 3 metus", "value": "Rodiklis (%)"})
+        table["Siektina reikšmė (%)"] = target("drugs_3y",year)
         show_table(table)
         st.caption("2024–2025 m. pateikiamos patikrintos trejų metų sumos; jų metinės sudedamosios dalys šiame CSV neišsaugotos.")
         st.caption("Formulė: (per paskutinius 3 metus ištirta / per paskutinius 3 metus užregistruota) × 100. 2026 m. – 2024 m. ir 2025 m. metiniai bei 2026 m. pasirinkto laikotarpio duomenys. Šaltinis: IRD EK-ITĮ, 12 ir 13 psl., BK 260, 260¹ ir 261 str.")

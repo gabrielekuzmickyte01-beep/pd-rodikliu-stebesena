@@ -8,6 +8,8 @@ import streamlit as st
 from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
+from ird_plans import comparison_plan, history_plan, plan_caption, target
+
 INDICATOR = "Per trejus metus policijos ištirtų nusikalstamų veikų dėl nusikalstamu būdu gauto turto įgijimo, realizavimo arba legalizavimo ir neteisėto praturtėjimo dalis, proc."
 CSV = Path(__file__).resolve().parent / "turto_3_metu_istyrimas.csv"
 TOTAL = "Policijos sistemos"
@@ -113,7 +115,9 @@ def render():
         margin=dict(l=5, r=25, t=50, b=35),
     )
     plot.update_xaxes(rangemode="tozero")
+    comparison_plan(plot, "assets_3y", year, bars.territory.tolist())
     show_chart(plot, comparison=True)
+    st.caption(plan_caption("assets_3y",year))
     st.caption("Žalias gradientas – apskaičiuoti rodikliai; žalias taškas – 0 %; pilkas kryželis – neskaičiuojama (B + C = 0). Oranžinė punktyrinė linija – oficialus bendras Policijos sistemos rodiklis. Užvedus pelę pateikiami A, B ir C skaičiai.")
 
     territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
@@ -158,10 +162,12 @@ def render():
         margin=dict(l=15, r=25, t=30, b=45),
         legend=dict(title=None, orientation="v", x=1.02, y=1)
     )
+    history_plan(trend, "assets_3y", data.year.unique(), territory)
     show_chart(trend)
 
     with st.expander(TABLE_TITLE):
         table = period[["territory", "A_3y", "B_3y", "C_3y", "value"]].sort_values("territory").rename(columns={"territory": "Teritorija / įstaiga", "A_3y": "Ištirta per 3 metus (A)", "B_3y": "Užregistruota per 3 metus (B)", "C_3y": "Iš ankstesnių laikotarpių (C)", "value": "Rodiklis (%)"})
+        table["Siektina reikšmė (%)"] = target("assets_3y",year)
         show_table(table)
         st.caption("R-07-011-11-02-01-01. Formulė: A / (B + C) × 100. A – per trejus metus ištirta; B – per trejus metus užregistruota; C – ankstesniais laikotarpiais užregistruotos veikos, dėl kurių sprendimai priimti ataskaitiniu laikotarpiu. Šaltinis: IRD EK-ITĮ, 97 psl., BK 189¹ ir 216 str. Kai B + C = 0, reikšmė neskaičiuojama. Policijos sistemos bendras skaičius jau apima LKPB ir PD prie VRM.")
 
