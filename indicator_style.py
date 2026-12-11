@@ -68,6 +68,7 @@ def show_chart(fig, *, comparison=False, semantic_colors=False):
                     is_highlighted = int(match.group(1)) == 2026
                     trace.line.width = 5 if is_highlighted else 2.5
                     trace.marker.size = 11 if is_highlighted else 7
+                    trace.opacity = 1.0 if is_highlighted else 0.7
                 trace.connectgaps = False
             elif name.startswith(("Planas", "Siektina reikšmė")):
                 trace.line.color = RED
