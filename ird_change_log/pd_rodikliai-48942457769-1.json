@@ -1,0 +1,24 @@
+{
+  "timestamp_utc": "2026-12-12T06:37:10.561809+00:00",
+  "dataset": "pd_rodikliai.csv",
+  "run_id": "48942457769",
+  "run_attempt": "1",
+  "base_commit": "eca7969962471775c084088b18354a3970041600",
+  "changes": [
+    {
+      "key": {
+        "indicator": "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis",
+        "year": "2026",
+        "month": "9",
+        "territory": "Marijampolės aps."
+      },
+      "operation": "changed",
+      "fields": {
+        "change_days": {
+          "old": "-20.429999999999996",
+          "new": "-20.43"
+        }
+      }
+    }
+  ]
+}

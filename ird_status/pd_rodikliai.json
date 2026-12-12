@@ -1,8 +1,8 @@
 {
   "dataset": "pd_rodikliai.csv",
-  "sha256": "46ca3f97819148f36f7b30c862b188957ec3e977630dede1ffb7d6c03c943ca4",
-  "last_successful_run_utc": "2026-12-11T06:45:20.797296+00:00",
-  "run_id": "48730701754",
+  "sha256": "34e71ec63e201abb4214978fd09e5717f4695443cb3ab3cb303467f89f29c694",
+  "last_successful_run_utc": "2026-12-12T06:37:10.602334+00:00",
+  "run_id": "48942457769",
   "indicators": {
     "Ištirtų nusikalstamų veikų, padarytų elektroninėje erdvėje, dalis": {
       "latest_period": "2026-11",
@@ -18,7 +18,7 @@
     },
     "Vidutinė nusikalstamos veikos tyrimo trukmė policijoje, kalendorinėmis dienomis": {
       "latest_period": "2026-11",
-      "last_data_change_utc": "2026-12-11T06:45:20.797296+00:00"
+      "last_data_change_utc": "2026-12-12T06:37:10.602334+00:00"
     }
   }
 }
