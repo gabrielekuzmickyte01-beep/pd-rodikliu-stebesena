@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -54,13 +54,16 @@ def render():
         st.error(f"Nepavyko įkelti šeštojo rodiklio: {exc}")
         return
 
-    c1, c2 = st.columns(2)
+    c1, c2, c_territory = st.columns(3)
     with c1:
         years = sorted(data["year"].unique(), reverse=True)
         year = st.selectbox("Metai", years, key="sixth_year")
     with c2:
         months = sorted(data.loc[data.year == year, "month"].unique(), reverse=True)
         month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m], key="sixth_month")
+    with c_territory:
+        territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
+        territory = st.selectbox(HISTORY_LABEL, territories, key="sixth_territory", format_func=territory_label)
 
     period = data[(data.year == year) & (data.month == month)]
     overall = period.loc[period.territory == TOTAL]
@@ -69,7 +72,7 @@ def render():
         return
     overall = overall.iloc[0]
     national = float(overall["value"])
-    show_summary(national, target("drugs_3y", year))
+    show_territory_summary(period, territory, plan_value=target("drugs_3y", year, territory))
 
     st.subheader(COMPARISON_TITLE)
     comparison = period[period.territory != TOTAL].sort_values("value", na_position="first")
@@ -85,8 +88,6 @@ def render():
     comparison_plan(figure, "drugs_3y", year, comparison.territory.tolist())
     show_chart(figure, comparison=True, system=pd.notna(national), plan=target("drugs_3y", year) is not None)
 
-    territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
-    territory = st.selectbox(HISTORY_LABEL, territories, key="sixth_territory", format_func=territory_label)
     st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
     trend = go.Figure()
     for historical_year in sorted(data.year.unique()):

@@ -12,7 +12,7 @@ RED = "#C94B4B"
 GREEN = "#287B59"
 FONT = "#24364B"
 TABLE_TITLE = "Peržiūrėti laikotarpio skaičius ir metodiką"
-HISTORY_LABEL = "Teritorija / įstaiga istoriniam palyginimui"
+HISTORY_LABEL = "Apskritis / įstaiga"
 COMPARISON_TITLE = "Įstaigų palyginimas"
 QUARTERS = {1: "I ketv.", 2: "I–II ketv.", 3: "I–III ketv.", 4: "I–IV ketv."}
 MONTHS = {1: "Sausis", 2: "Vasaris", 3: "Kovas", 4: "Balandis", 5: "Gegužė", 6: "Birželis", 7: "Liepa", 8: "Rugpjūtis", 9: "Rugsėjis", 10: "Spalis", 11: "Lapkritis", 12: "Gruodis"}
@@ -58,6 +58,21 @@ def show_summary(value, plan, *, unit="%", decimals=2,
     c.metric("Skirtumas nuo plano", delta, border=True,
              help=("Faktinė reikšmė minus siektina reikšmė. Mažesnė reikšmė yra geresnė."
                    if lower_is_better else "Faktinė reikšmė minus siektina reikšmė."))
+
+
+_ROW_PLAN = object()
+
+
+def show_territory_summary(period, territory, *, territory_col="territory", value_col="value",
+                           plan_col="target", plan_value=_ROW_PLAN, display_name=None, **kwargs):
+    """Use the same selected territory and period for the three top summary cards."""
+    rows = period.loc[period[territory_col] == territory]
+    row = rows.iloc[0] if len(rows) == 1 else None
+    actual = None if row is None else row[value_col]
+    if plan_value is _ROW_PLAN:
+        plan_value = None if row is None else row[plan_col]
+    name = display_name if display_name is not None else territory_label(territory)
+    show_summary(actual, plan_value, label=f"{name} rodiklis", **kwargs)
 
 
 def green_gradient(values):

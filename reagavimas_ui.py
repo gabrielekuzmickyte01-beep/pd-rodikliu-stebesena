@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 CSV = Path(__file__).resolve().parent / "reagavimas_ab.csv"
@@ -56,16 +56,19 @@ def render(category):
         st.error(f"Nepavyko įkelti reagavimo duomenų: {exc}")
         return
     segment = data.loc[data.category == category]
-    cy, cq = st.columns(2)
+    cy, cq, c_territory = st.columns(3)
     with cy:
         year = st.selectbox("Metai", sorted(segment.year.unique(), reverse=True), key=f"response_{category}_year")
     with cq:
         quarters = sorted(segment.loc[segment.year == year,"quarter"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key=f"response_{category}_quarter")
+    with c_territory:
+        territories = [TOTAL] + sorted(t for t in segment.territory.unique() if t != TOTAL)
+        territory = st.selectbox(HISTORY_LABEL, territories, key=f"response_{category}_territory")
     period = segment[(segment.year == year) & (segment.quarter == quarter)]
     system = period.loc[period.territory == TOTAL].iloc[0]
     national = float(system.value)
-    show_summary(national, system.target)
+    show_territory_summary(period, territory)
 
     st.subheader(COMPARISON_TITLE)
     bars = period.loc[period.territory != TOTAL].sort_values("value", ascending=True)
@@ -93,8 +96,6 @@ def render(category):
     if delta_on_time or delta_total:
         st.caption("Pastaba. Policijos sistemos bendri skaičiai gali skirtis nuo apskričių VPK sumos, nes į įvykius reaguoja ir Policijos departamento padaliniai. Bendram rodikliui naudojami koordinatoriaus pateikti duomenys. "
                 f"Skirtumas šį laikotarpį: laiku reaguota {delta_on_time:+d}, visi įvykiai {delta_total:+d}.")
-    territories = [TOTAL] + sorted(t for t in segment.territory.unique() if t != TOTAL)
-    territory = st.selectbox(HISTORY_LABEL, territories, key=f"response_{category}_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
     trend = go.Figure()
     for y in sorted(segment.year.unique()):

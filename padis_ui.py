@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Sulaikytų ir priverstinai nuvežtų bei užregistruotų PADIS transporto priemonių, kurių statusas PADIS yra „Saugoma sandėlyje“, dalis"
@@ -38,16 +38,18 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti PADIS duomenų: {exc}")
         return
-    cy,cq=st.columns(2)
+    cy,cq, c_territory = st.columns(3)
     with cy:
         year=st.selectbox("Metai",sorted(d.year.unique(),reverse=True),key="padis_year")
     with cq:
         quarter=st.selectbox("Laikotarpio pabaiga",sorted(d.loc[d.year==year,"quarter"].unique(),reverse=True),format_func=lambda q:QUARTERS[q],key=f"padis_quarter_{year}")
+    with c_territory:
+        territory=st.selectbox(HISTORY_LABEL,[SYSTEM]+COUNTIES,key="padis_territory")
     period=d[(d.year==year)&(d.quarter==quarter)]
     system=period.loc[period.territory==SYSTEM].iloc[0]
     target=float(system.target)
     national=float(system.value)
-    show_summary(national, target)
+    show_territory_summary(period, territory)
     st.subheader(COMPARISON_TITLE)
     bars=period[period.territory!=SYSTEM].sort_values("value")
     hover=("<b>%{y}</b><br>Rodiklio reikšmė: %{x:.2f} %<br>Tinkamai ir laiku perduota į PADIS: %{customdata[0]:.0f}<br>Iš viso nuvežta TP: %{customdata[1]:.0f}<br>Siektina reikšmė: %{customdata[2]:g} %<br>Įvykdymas nuo plano: %{customdata[3]:.2f} %<extra></extra>")
@@ -58,7 +60,6 @@ def render():
     fig.update_layout(template="plotly_white",height=650,bargap=.18,showlegend=False,margin=dict(l=5,r=35,t=105,b=60),xaxis_title="Rodiklio reikšmė (proc.)",yaxis_title="")
     fig.update_xaxes(range=[0,105],dtick=10,ticksuffix=" %")
     show_chart(fig, comparison=True)
-    territory=st.selectbox(HISTORY_LABEL,[SYSTEM]+COUNTIES,key="padis_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
     trend=d[d.territory==territory].sort_values(["year","quarter"])
     chart=go.Figure()

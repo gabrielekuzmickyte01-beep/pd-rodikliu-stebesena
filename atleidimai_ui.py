@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Atleistų iš policijos sistemos pareigūnų (savanoriškais pagrindais) nuo visų atleistų policijos pareigūnų dalis, proc."
@@ -74,18 +74,20 @@ def render():
         st.error(f"Nepavyko įkelti rodiklio duomenų: {exc}")
         return
 
-    cy, cq = st.columns(2)
+    cy, cq, c_territory = st.columns(3)
     with cy:
         year = st.selectbox("Metai", sorted(data.year.unique(), reverse=True), key="dismissals_year")
     with cq:
         quarters = sorted(data.loc[data.year == year, "quarter"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="dismissals_quarter")
-    territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
+    with c_territory:
+        territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
+        territory = st.selectbox(HISTORY_LABEL, territories, key="dismissals_territory")
 
     period = data[(data.year == year) & (data.quarter == quarter)]
     overall = period.loc[period.territory == TOTAL].iloc[0]
     national = float(overall.value)
-    show_summary(national, LIMIT, lower_is_better=True)
+    show_territory_summary(period, territory, lower_is_better=True)
 
     st.subheader(COMPARISON_TITLE)
     bars = period.loc[period.territory != TOTAL].sort_values(["value", "territory"], ascending=[True, True], na_position="first").copy()
@@ -122,7 +124,6 @@ def render():
     show_chart(fig, comparison=True, semantic_colors=True,
                color_meaning="Žalia – plano riba neviršyta; raudona – viršyta.")
 
-    territory = st.selectbox(HISTORY_LABEL, territories, key="dismissals_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
     trend = data[data.territory == territory].sort_values(["year", "quarter"])
     chart = go.Figure()

@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Policijos pareigūnų, atitinkančių fizinio pasirengimo ir papildomus reikalavimus, susijusius su fiziniais ir praktiniais gebėjimais eiti tam tikras pareigas, dalis"
@@ -159,19 +159,21 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti fizinio pasirengimo duomenų: {exc}")
         return
-    cy, cq = st.columns(2)
+    cy, cq, c_territory = st.columns(3)
     with cy:
         year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="fitness_year")
     with cq:
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key=f"fitness_quarter_{year}")
+    with c_territory:
+        agencies = ([SYSTEM] if SYSTEM in set(d["Įstaiga"]) else []) + sorted(set(d["Įstaiga"]) - {SYSTEM})
+        territory = st.selectbox(HISTORY_LABEL, agencies, key="fitness_territory")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
     system = period[period["Įstaiga"] == SYSTEM]
-    show_summary(None if system.empty else system["Rodiklis"].iloc[0], period["Siektina reikšmė"].iloc[0])
+    show_territory_summary(period, territory, territory_col="Įstaiga", value_col="Rodiklis",
+                           plan_value=period["Siektina reikšmė"].iloc[0])
     st.subheader(COMPARISON_TITLE)
     show_chart(comparison(period), comparison=True, system=not system.empty)
-    agencies = ([SYSTEM] if SYSTEM in set(d["Įstaiga"]) else []) + sorted(set(d["Įstaiga"]) - {SYSTEM})
-    territory = st.selectbox(HISTORY_LABEL, agencies, key="fitness_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
     show_chart(history(d, territory))
     with st.expander(TABLE_TITLE):

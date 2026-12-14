@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, year_color, RED, TABLE_TITLE, HISTORY_LABEL)
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, year_color, RED, TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Išaiškinta prioritetinių KET pažeidimų, ne mažiau kaip, sk."
 CSV = Path(__file__).resolve().parent / "prioritetiniu_ket_pazeidimu_rodiklis.csv"
@@ -143,24 +143,20 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti prioritetinių KET pažeidimų duomenų: {exc}")
         return
-    cy, cq = st.columns(2)
+    cy, cq, c_territory = st.columns(3)
     with cy:
         year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="ket_year")
     with cq:
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="ket_quarter")
+    with c_territory:
+        agencies = sorted(d["Įstaiga"].unique())
+        territory = st.selectbox(HISTORY_LABEL, agencies, key="ket_territory")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
-    agencies = sorted(d["Įstaiga"].unique())
-    # No official system aggregate: the common summary follows the selected VPK.
-    selected_agency = st.session_state.get("ket_territory", agencies[0])
-    if selected_agency not in agencies:
-        selected_agency = agencies[0]
-    selected = period.loc[period["Įstaiga"] == selected_agency].iloc[0]
-    show_summary(selected[VALUE], selected[PLAN], unit="sk.", decimals=0,
-                 label=f"{selected_agency} rodiklis")
+    show_territory_summary(period, territory, territory_col="Įstaiga", value_col=VALUE,
+                           plan_col=PLAN, unit="sk.", decimals=0)
     st.subheader(COMPARISON_TITLE)
     show_chart(comparison(period), comparison=True, unit="sk.", decimals=0, system=False, individual=True)
-    territory = st.selectbox(HISTORY_LABEL, agencies, key="ket_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
     show_chart(history(d, territory), unit="sk.", decimals=0, zero_origin=True)
     with st.expander(TABLE_TITLE):

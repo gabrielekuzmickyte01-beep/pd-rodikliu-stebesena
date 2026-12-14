@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from manual_status import status_text as manual_status_text
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import target, comparison_plan, history_plan, plan_caption
@@ -144,13 +144,16 @@ if indicator == BODYCAM_INDICATOR:
     render_bodycam()
     st.stop()
 subset = df.loc[df["indicator"] == indicator].copy()
-col_year, col_month = st.columns(2)
+col_year, col_month, c_territory = st.columns(3)
 with col_year:
     years = sorted(subset["year"].unique().tolist(), reverse=True)
     year = st.selectbox("Metai", years)
 with col_month:
     months = sorted(subset.loc[subset["year"] == year, "month"].unique().tolist(), reverse=True)
     month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m])
+with c_territory:
+    territories = ["Visa Lietuva"] + sorted([t for t in subset["territory"].unique() if t != "Visa Lietuva"])
+    territory = st.selectbox(HISTORY_LABEL, territories, format_func=territory_label, key=f"core_territory_{indicator}")
 
 period = subset[(subset["year"] == year) & (subset["month"] == month)]
 country = period.loc[period["territory"] == "Visa Lietuva"]
@@ -160,8 +163,9 @@ if len(country) != 1:
 country_value = float(country.iloc[0]["value"])
 is_duration = country.iloc[0]["unit"] == "dienos"
 unit = "d." if is_duration else "%"
-show_summary(country_value, target(indicator, year), unit=unit, lower_is_better=is_duration,
-             plan_missing="Individualus VPK" if indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" else "Nenustatyta")
+show_territory_summary(period, territory, plan_value=target(indicator, year, territory),
+                       unit=unit, lower_is_better=is_duration,
+                       plan_missing="Individualūs VPK planai" if territory == "Visa Lietuva" and indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" else "Nenustatyta")
 
 st.subheader(COMPARISON_TITLE)
 counties = period.loc[period["territory"] != "Visa Lietuva"].sort_values("value", ascending=True, na_position="first").copy()
@@ -194,8 +198,6 @@ show_chart(fig_bar, comparison=True, semantic_colors=is_duration, unit=unit,
            color_meaning=("Žalia – plano riba neviršyta; raudona – viršyta." if is_duration else
                           "Bendras sistemos planas taip pat rodomas." if indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" and target(indicator, year) is not None else None))
 
-territories = ["Visa Lietuva"] + sorted([t for t in subset["territory"].unique() if t != "Visa Lietuva"])
-territory = st.selectbox(HISTORY_LABEL, territories, format_func=territory_label)
 st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
 trend = subset[subset["territory"] == territory].sort_values(["year", "month"])
 fig_line = go.Figure()

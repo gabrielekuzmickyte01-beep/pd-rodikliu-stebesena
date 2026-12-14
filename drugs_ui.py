@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -136,13 +136,16 @@ def render():
         st.error(f"Nepavyko įkelti narkotinių medžiagų rodiklio: {exc}")
         return
 
-    c_year, c_month = st.columns(2)
+    c_year, c_month, c_territory = st.columns(3)
     with c_year:
         years = sorted(data["year"].unique().tolist(), reverse=True)
         year = st.selectbox("Metai", years, key="drugs_year")
     with c_month:
         months = sorted(data.loc[data["year"] == year, "month"].unique().tolist(), reverse=True)
         month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m], key="drugs_month")
+    with c_territory:
+        territories = ["Visa Lietuva"] + sorted(t for t in data["territory"].unique() if t != "Visa Lietuva")
+        territory = st.selectbox(HISTORY_LABEL, territories, key="drugs_territory", format_func=territory_label)
 
     period = data[(data["year"] == year) & (data["month"] == month)]
     country = period[period["territory"] == "Visa Lietuva"]
@@ -150,12 +153,10 @@ def render():
         st.error("Pasirinktam laikotarpiui trūksta bendro rodiklio")
         return
     country_value = country.iloc[0]["growth_percent"]
-    show_summary(country_value, target("growth", year), signed=True)
+    show_territory_summary(period, territory, value_col="growth_percent", plan_value=target("growth", year, territory), signed=True)
 
     st.subheader(COMPARISON_TITLE)
     draw_bar(period, country_value)
-    territories = ["Visa Lietuva"] + sorted(t for t in data["territory"].unique() if t != "Visa Lietuva")
-    territory = st.selectbox(HISTORY_LABEL, territories, key="drugs_territory", format_func=territory_label)
     st.subheader(f"Procentinio pokyčio dinamika – {territory_label(territory)}")
     draw_trend(data, territory, "growth_percent")
     st.subheader(f"Užregistruotų nusikaltimų skaičiaus dinamika – {territory_label(territory)}")

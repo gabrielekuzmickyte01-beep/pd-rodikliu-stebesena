@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 from neblaivus_parser import validate, TOTAL, QUARTERS
 
@@ -31,15 +31,18 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti rodiklio duomenų: {exc}")
         return
-    c1,c2=st.columns(2)
+    c1,c2, c_territory = st.columns(3)
     with c1:
         year=st.selectbox("Metai",sorted(data.Metai.unique(),reverse=True),key="neb_year")
     with c2:
         month=st.selectbox("Laikotarpio pabaiga",sorted(data.loc[data.Metai==year,"Mėnuo"].unique(),reverse=True),format_func=lambda m:QUARTERS[m],key="neb_month")
+    with c_territory:
+        territory=st.selectbox(HISTORY_LABEL,[TOTAL]+sorted(set(data.Apskritis)-{TOTAL}),format_func=label,key="neb_territory")
     period=data[(data.Metai==year)&(data["Mėnuo"]==month)]
     national=float(period.loc[period.Apskritis==TOTAL,"Rodiklis"].iloc[0])
     plan=float(period.loc[period.Apskritis==TOTAL,"Siektina reikšmė"].iloc[0])
-    show_summary(national, plan, unit="sk.")
+    show_territory_summary(period, territory, territory_col="Apskritis", value_col="Rodiklis",
+                           plan_col="Siektina reikšmė", display_name=label(territory), unit="sk.")
     bars=period.loc[period.Apskritis!=TOTAL].sort_values("Rodiklis").copy()
     st.subheader(COMPARISON_TITLE)
     fig=go.Figure(go.Bar(x=bars.Rodiklis,y=bars.Apskritis.map(label),orientation="h",
@@ -57,7 +60,6 @@ def render():
         hoverlabel=dict(bgcolor="white",font_size=13,font_color="#203550",align="left"))
     fig.update_xaxes(range=[min(0,bars.Rodiklis.min()*1.1),max(bars.Rodiklis.max(),plan,national)*1.12],gridcolor="#E5ECF6")
     show_chart(fig, comparison=True, unit="sk.")
-    territory=st.selectbox(HISTORY_LABEL,[TOTAL]+sorted(set(data.Apskritis)-{TOTAL}),format_func=label,key="neb_territory")
     st.subheader(f"Istorinė dinamika – {label(territory)}")
     trend=data[data.Apskritis==territory].sort_values(["Metai","Mėnuo"])
     chart=go.Figure()
