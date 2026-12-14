@@ -57,15 +57,6 @@ def fmt(value, suffix=" %"):
     return "Neskaičiuojama" if pd.isna(value) else f"{value:.2f}{suffix}"
 
 
-def bar_color(value):
-    # Šiam rodikliui mažesnis procentas – geresnis.
-    if pd.isna(value):
-        return "#bdbdbd"
-    if value <= LIMIT:
-        return "#238a63" if value <= 40 else "#69b78b" if value <= 55 else "#a6d6b8"
-    return "#f1aaa1" if value <= 75 else "#df7168" if value <= 90 else "#bc3838"
-
-
 def render():
     try:
         stat = CSV.stat()
@@ -91,10 +82,8 @@ def render():
 
     st.subheader(COMPARISON_TITLE)
     bars = period.loc[period.territory != TOTAL].sort_values(["value", "territory"], ascending=[True, True], na_position="first").copy()
-    colors = [bar_color(v) for v in bars.value]
     fig = go.Figure(go.Bar(
         x=bars.value, y=bars.territory, orientation="h",
-        marker=dict(color=colors),
         customdata=bars[["voluntary", "total", "target", "achievement"]].to_numpy(),
         hovertemplate="<b>%{y}</b><br>Rodiklis: %{x:.2f} %<br>Savanoriškai atleista: %{customdata[0]:.0f}<br>Iš viso atleista: %{customdata[1]:.0f}<br>Siektina reikšmė: %{customdata[2]:.0f} %<br>Įvykdymas nuo plano: %{customdata[3]:.2f} %<extra></extra>",
         showlegend=False,
@@ -121,7 +110,7 @@ def render():
         margin=dict(l=5, r=45, t=105, b=40),
     )
     fig.update_xaxes(range=[0, 105])
-    show_chart(fig, comparison=True, semantic_colors=True,
+    show_chart(fig, comparison=True, lower_is_better=True, gradient_split=LIMIT,
                color_meaning="Žalia – plano riba neviršyta; raudona – viršyta.")
 
     st.subheader(f"Istorinė dinamika – {territory}")

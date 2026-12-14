@@ -75,14 +75,34 @@ def show_territory_summary(period, territory, *, territory_col="territory", valu
     show_summary(actual, plan_value, label=f"{name} rodiklis", **kwargs)
 
 
-def green_gradient(values):
+def comparison_gradient(values, *, lower_is_better=False, split_at=None):
+    """Use one continuous palette for every comparison chart.
+
+    Without a split, green intensity follows the favorable value direction.
+    With a split, keep the existing green/red meaning and apply the same
+    relative gradient within each side; missing values are always gray.
+    """
     v = np.asarray(values, dtype=float)
-    good = np.isfinite(v)
-    scores = np.full(len(v), .55)
-    if good.any() and v[good].max() != v[good].min():
-        scores[good] = .12 + .84 * (v[good] - v[good].min()) / (v[good].max() - v[good].min())
-    colors = sample_colorscale("Greens", scores.tolist()) if len(v) else []
-    return [c if ok else "#BDBDBD" for c, ok in zip(colors, good)]
+    finite = np.isfinite(v)
+    quality = -v if lower_is_better else v
+    colors = ["#BDBDBD"] * len(v)
+    if finite_number(split_at):
+        threshold = -float(split_at) if lower_is_better else float(split_at)
+        distance = quality - threshold
+        groups = ((finite & (distance >= 0), distance, "Greens"),
+                  (finite & (distance < 0), -distance, "Reds"))
+    else:
+        groups = ((finite, quality, "Greens"),)
+    for mask, intensity, palette in groups:
+        points = intensity[mask]
+        if not len(points):
+            continue
+        scores = np.full(len(points), .55)
+        if points.max() != points.min():
+            scores = .12 + .84 * (points - points.min()) / (points.max() - points.min())
+        for i, color in zip(np.flatnonzero(mask), sample_colorscale(palette, scores.tolist())):
+            colors[i] = color
+    return colors
 
 
 def _reference_text(label, unit, decimals):
@@ -150,7 +170,7 @@ def _history_range(fig, *, zero_origin=False):
     return [low, high + pad]
 
 
-def show_chart(fig, *, comparison=False, semantic_colors=False,
+def show_chart(fig, *, comparison=False, lower_is_better=False, gradient_split=None,
                unit="%", decimals=2, system=True, plan=True, individual=False,
                color_meaning=None, zero_origin=False, axis_title=None):
     """Apply shared chart styling and reference legend, without changing valid hover templates."""
@@ -162,8 +182,9 @@ def show_chart(fig, *, comparison=False, semantic_colors=False,
     tickformat = ",.0f" if decimals == 0 else ",.2~f"
     if comparison:
         for trace in fig.data:
-            if trace.type == "bar" and not semantic_colors:
-                trace.marker.color = green_gradient(trace.x)
+            if trace.type == "bar":
+                trace.marker.color = comparison_gradient(trace.x, lower_is_better=lower_is_better,
+                                                         split_at=gradient_split)
                 trace.marker.colorscale = None
                 trace.marker.showscale = False
         has_zero, has_missing = _mark_empty_bars(fig, unit)

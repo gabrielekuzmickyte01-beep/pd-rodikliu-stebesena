@@ -44,31 +44,12 @@ def fmt_percent(value):
     return "Neskaičiuojama" if pd.isna(value) else f"{value:+.2f} %"
 
 
-def gradient_colors(values):
-    positive = values[values >= 0].dropna()
-    negative = values[values < 0].dropna()
-    upper = max(float(positive.max()) if len(positive) else 0, 1)
-    lower = max(abs(float(negative.min())) if len(negative) else 0, 1)
-    greens = ["#9bd5a8", "#70bd87", "#48a66d", "#258950", "#086638"]
-    reds = ["#f0aaaa", "#e78181", "#d85c5c", "#c43e3e", "#a82121"]
-    result = []
-    for v in values:
-        if pd.isna(v):
-            result.append("#9ca3af")
-        elif v >= 0:
-            result.append(greens[min(int((v / upper) * 4), 4)])
-        else:
-            result.append(reds[min(int((abs(v) / lower) * 4), 4)])
-    return result
-
-
 def draw_bar(period, country_value):
     counties = period[period["territory"] != "Visa Lietuva"].sort_values("growth_percent", na_position="first")
     shown = counties
     figure = go.Figure()
     figure.add_trace(go.Bar(
         x=shown["growth_percent"], y=shown["territory"].map(territory_label), orientation="h",
-        marker_color=gradient_colors(shown["growth_percent"]),
         customdata=shown[["previous_total", "current_total"]].to_numpy(dtype=float),
         hovertemplate=("<b>%{y}</b><br>Pokytis: %{x:+.2f} %"
                        "<br>Ankstesniais metais: %{customdata[0]:.0f}"
@@ -84,7 +65,7 @@ def draw_bar(period, country_value):
                          yaxis_title="", margin=dict(l=5, r=30, t=50, b=35))
     year = int(period.year.iloc[0])
     comparison_plan(figure, "growth", year, shown.territory.tolist())
-    show_chart(figure, comparison=True, semantic_colors=True, system=pd.notna(country_value),
+    show_chart(figure, comparison=True, gradient_split=0, system=pd.notna(country_value),
                plan=target("growth", year) is not None,
                color_meaning="Žalia – nusikaltimų skaičiaus didėjimas, raudona – mažėjimas; tai nėra plano įvykdymo žymėjimas.")
 

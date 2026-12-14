@@ -178,9 +178,7 @@ if is_duration:
 else:
     hover = "<b>%{y}</b><br>Ištyrimo rodiklis: %{x:.1f} %<br>Registruota: %{customdata[0]:.0f}<br>Ištirta: %{customdata[1]:.0f}<br>Iš ankstesnių laikotarpių ištirta: %{customdata[2]:.0f}<extra></extra>"
     extras = counties[["registered", "investigated", "remaining"]].to_numpy()
-bar_colors = (["#4caa7c" if v <= target(indicator, year) else "#d45b56" for v in counties["value"]]
-              if is_duration and target(indicator,year) is not None else None)
-fig_bar.add_trace(go.Bar(x=counties["value"], y=counties["territory"].map(territory_label), orientation="h", marker=dict(color=bar_colors) if bar_colors is not None else dict(color=counties["value"], colorscale="Greens", showscale=False), customdata=extras, hovertemplate=hover))
+fig_bar.add_trace(go.Bar(x=counties["value"], y=counties["territory"].map(territory_label), orientation="h", customdata=extras, hovertemplate=hover))
 if is_duration:
     fig_bar.add_vline(x=country_value, line_dash="dash", line_color=ORANGE, line_width=2)
     fig_bar.add_annotation(x=country_value, y=1.17, xref="x", yref="paper",
@@ -192,10 +190,11 @@ else:
 fig_bar.update_layout(template="plotly_white", height=510, xaxis_title="Vidutinė trukmė (kalendorinėmis dienomis)" if is_duration else "Ištyrimo rodiklis (%)", yaxis_title="", margin=dict(l=5, r=20, t=105 if is_duration else 35, b=35), showlegend=False)
 fig_bar.update_xaxes(rangemode="tozero")
 comparison_plan(fig_bar, indicator, year, counties["territory"].tolist(), unit)
-show_chart(fig_bar, comparison=True, semantic_colors=is_duration, unit=unit,
+show_chart(fig_bar, comparison=True, lower_is_better=is_duration,
+           gradient_split=target(indicator, year) if is_duration else None, unit=unit,
            plan=target(indicator, year) is not None or any(target(indicator, year, t) is not None for t in counties["territory"]),
            individual=indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis",
-           color_meaning=("Žalia – plano riba neviršyta; raudona – viršyta." if is_duration else
+           color_meaning=("Žalia – plano riba neviršyta; raudona – viršyta." if is_duration and target(indicator, year) is not None else
                           "Bendras sistemos planas taip pat rodomas." if indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" and target(indicator, year) is not None else None))
 
 st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
