@@ -205,11 +205,11 @@ for y in sorted(trend["year"].unique()):
     part = trend.loc[trend["year"] == y]
     if is_duration:
         custom = part[["change_days", "case_count"]].to_numpy()
-        hover_line = f"<b>{y} m.</b><br>Iki mėnesio: %{{x}}<br>Vidutinė trukmė: %{{y:.2f}} d.<br>Pokytis nuo ankstesnių metų: %{{customdata[0]:+.2f}} d.<br>Veikų skaičius: %{{customdata[1]:.0f}}<extra></extra>"
+        hover_line = f"<b>{y} m.</b><br>Iki mėnesio: %{{hovertext}}<br>Vidutinė trukmė: %{{y:.2f}} d.<br>Pokytis nuo ankstesnių metų: %{{customdata[0]:+.2f}} d.<br>Veikų skaičius: %{{customdata[1]:.0f}}<extra></extra>"
     else:
         custom = part[["registered", "investigated", "remaining"]].to_numpy()
-        hover_line = f"<b>{y} m.</b><br>Iki mėnesio: %{{x}}<br>Ištyrimo rodiklis: %{{y:.1f}} %<br>Registruota: %{{customdata[0]:.0f}}<br>Ištirta: %{{customdata[1]:.0f}}<br>Iš ankstesnių laikotarpių ištirta: %{{customdata[2]:.0f}}<extra></extra>"
-    fig_line.add_trace(go.Scatter(x=part["month"], y=part["value"], mode="lines+markers", name=f"{y} m.", line=dict(width=3, color=year_color(y)), marker=dict(size=7), customdata=custom, hovertemplate=hover_line))
+        hover_line = f"<b>{y} m.</b><br>Iki mėnesio: %{{hovertext}}<br>Ištyrimo rodiklis: %{{y:.1f}} %<br>Registruota: %{{customdata[0]:.0f}}<br>Ištirta: %{{customdata[1]:.0f}}<br>Iš ankstesnių laikotarpių ištirta: %{{customdata[2]:.0f}}<extra></extra>"
+    fig_line.add_trace(go.Scatter(x=part["month"], y=part["value"], mode="lines+markers", name=f"{y} m.", line=dict(width=3, color=year_color(y)), marker=dict(size=7), customdata=custom, hovertext=part["month"].map(MONTHS), hovertemplate=hover_line))
 history_plan(fig_line, indicator, trend["year"].unique(), territory, unit)
 fig_line.update_layout(template="plotly_white", height=460, xaxis=dict(title="Ataskaitinis mėnuo (kaupiamasis laikotarpis)", tickmode="array", tickvals=list(MONTHS), ticktext=[m[:3] for m in MONTHS.values()], range=[0.5,12.5]), yaxis=dict(title="Vidutinė trukmė (kalendorinėmis dienomis)" if is_duration else "Ištyrimo rodiklis (%)", autorange=True, rangemode="normal" if is_duration else "tozero"), margin=dict(l=15,r=25,t=50 if is_duration else 30,b=40), legend_title="Metai")
 show_chart(fig_line, unit=unit)

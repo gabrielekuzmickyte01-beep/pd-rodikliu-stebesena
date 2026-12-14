@@ -100,8 +100,9 @@ def draw_trend(data, territory, metric):
             name=f"{year} m.",
             line=dict(color=color, width=3), marker=dict(size=7),
             customdata=selected[["previous_total", "current_total", "growth_percent"]].to_numpy(dtype=float),
+            hovertext=selected["month"].map(MONTHS),
             hovertemplate=(
-                f"<b>{territory} – {year} m.</b><br>Iki mėnesio: %{{x}}"
+                f"<b>{territory} – {year} m.</b><br>Iki mėnesio: %{{hovertext}}"
                 + ("<br>Pokytis: %{y:+.2f} %" if is_growth else "<br>Užregistruota: %{y:.0f}")
                 + "<br>Ankstesniais metais: %{customdata[0]:.0f}"
                 + "<br>Einamaisiais metais: %{customdata[1]:.0f}"

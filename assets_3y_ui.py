@@ -130,9 +130,10 @@ def render():
             line=dict(color=year_color(int(historical_year)), width=3),
             marker=dict(size=7), connectgaps=False,
             customdata=part[["A_3y", "B_3y", "C_3y"]].to_numpy(dtype=float),
+            hovertext=part["month"].map(MONTHS),
             hovertemplate=(
                 f"<b>{historical_year} m. – {territory}</b>"
-                "<br>Iki mėnesio: %{x}<br>Rodiklis: %{y:.2f} %"
+                "<br>Iki mėnesio: %{hovertext}<br>Rodiklis: %{y:.2f} %"
                 "<br>Ištirta (A): %{customdata[0]:.0f}"
                 "<br>Užregistruota (B): %{customdata[1]:.0f}"
                 "<br>Iš ankstesnių laikotarpių (C): %{customdata[2]:.0f}<extra></extra>"

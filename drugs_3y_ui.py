@@ -99,7 +99,8 @@ def render():
             x=segment.month, y=segment.value, mode="lines+markers", name=f"{historical_year} m.",
             line=dict(color=color, width=3), marker=dict(size=8),
             customdata=segment[["investigated_3y", "registered_3y"]].to_numpy(dtype=float),
-            hovertemplate=f"<b>{historical_year} m. – {territory}</b><br>Iki mėnesio: %{{x}}<br>Rodiklis: %{{y:.2f}} %<br>Ištirta: %{{customdata[0]:.0f}}<br>Registruota: %{{customdata[1]:.0f}}<extra></extra>",
+            hovertext=segment["month"].map(MONTHS),
+            hovertemplate=f"<b>{historical_year} m. – {territory}</b><br>Iki mėnesio: %{{hovertext}}<br>Rodiklis: %{{y:.2f}} %<br>Ištirta: %{{customdata[0]:.0f}}<br>Registruota: %{{customdata[1]:.0f}}<extra></extra>",
             connectgaps=False
         ))
     trend.update_layout(template="plotly_white", height=480,
