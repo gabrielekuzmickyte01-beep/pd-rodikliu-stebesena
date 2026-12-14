@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, year_color, RED, TABLE_TITLE)
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, year_color, RED, TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Išaiškinta prioritetinių KET pažeidimų, ne mažiau kaip, sk."
 CSV = Path(__file__).resolve().parent / "prioritetiniu_ket_pazeidimu_rodiklis.csv"
@@ -95,7 +95,7 @@ def comparison(period):
         labels.append(dict(x=plan, y=j, xref="x", yref="y", text=number(plan),
                            showarrow=False, xanchor="left", xshift=5,
                            bgcolor="rgba(255,255,255,0.9)", font=dict(color=RED, size=12)))
-    fig.update_layout(title=dict(text=f"{title} – {year} m. {QUARTERS[q]}", x=.5),
+    fig.update_layout(
                       template="plotly_white", height=650, font=dict(size=14, color="#24364B"),
                       bargap=.15, showlegend=False, separators=", ",
                       xaxis=dict(title=axis_title, range=xrange,
@@ -143,8 +143,6 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti prioritetinių KET pažeidimų duomenų: {exc}")
         return
-    st.subheader(INDICATOR)
-    st.caption("Rankiniu būdu atnaujinami kaupiamieji duomenys.")
     cy, cq = st.columns(2)
     with cy:
         year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="ket_year")
@@ -152,14 +150,21 @@ def render():
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="ket_quarter")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
-    st.subheader("Apskričių VPK palyginimas")
-    show_chart(comparison(period), comparison=True)
-    st.caption("Raudonas punktyras – individuali metinė VPK siektina reikšmė.")
-    territory = st.selectbox("Teritorija / įstaiga dinamikai", sorted(d["Įstaiga"].unique()), key="ket_territory")
-    st.subheader(f"2026 m. dinamika – {territory}")
-    show_chart(history(d, territory))
+    agencies = sorted(d["Įstaiga"].unique())
+    # No official system aggregate: the common summary follows the selected VPK.
+    selected_agency = st.session_state.get("ket_territory", agencies[0])
+    if selected_agency not in agencies:
+        selected_agency = agencies[0]
+    selected = period.loc[period["Įstaiga"] == selected_agency].iloc[0]
+    show_summary(selected[VALUE], selected[PLAN], unit="sk.", decimals=0,
+                 label=f"{selected_agency} rodiklis")
+    st.subheader(COMPARISON_TITLE)
+    show_chart(comparison(period), comparison=True, unit="sk.", decimals=0, system=False, individual=True)
+    territory = st.selectbox(HISTORY_LABEL, agencies, key="ket_territory")
+    st.subheader(f"Istorinė dinamika – {territory}")
+    show_chart(history(d, territory), unit="sk.", decimals=0, zero_origin=True)
     with st.expander(TABLE_TITLE):
         table = period_table(period)
-        show_table(table)
+        show_table(table, unit="sk.", decimals=0)
         st.caption("Rodiklis – ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius. Individualus metinis VPK planas.")
 

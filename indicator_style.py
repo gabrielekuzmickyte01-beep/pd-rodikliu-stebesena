@@ -1,8 +1,9 @@
-"""Shared visual conventions for every indicator; no data calculations."""
+"""Common display components. Indicator values, formulas and hover templates stay in the individual modules."""
 import re
 import numpy as np
 import pandas as pd
 from plotly.colors import sample_colorscale
+import plotly.graph_objects as go
 import streamlit as st
 
 YEAR_COLORS = {2024: "#5265CC", 2025: "#E96248", 2026: "#138E77"}
@@ -12,10 +13,52 @@ GREEN = "#287B59"
 FONT = "#24364B"
 TABLE_TITLE = "Peržiūrėti laikotarpio skaičius ir metodiką"
 HISTORY_LABEL = "Teritorija / įstaiga istoriniam palyginimui"
+COMPARISON_TITLE = "Įstaigų palyginimas"
 QUARTERS = {1: "I ketv.", 2: "I–II ketv.", 3: "I–III ketv.", 4: "I–IV ketv."}
+MONTHS = {1: "Sausis", 2: "Vasaris", 3: "Kovas", 4: "Balandis", 5: "Gegužė", 6: "Birželis", 7: "Liepa", 8: "Rugpjūtis", 9: "Rugsėjis", 10: "Spalis", 11: "Lapkritis", 12: "Gruodis"}
+
 
 def year_color(year):
     return YEAR_COLORS.get(int(year), "#9467BD")
+
+
+def finite_number(value):
+    try:
+        return bool(np.isfinite(float(value)))
+    except (TypeError, ValueError):
+        return False
+
+
+def format_value(value, unit="%", decimals=2, *, signed=False, trim=False):
+    """Lithuanian presentation of numeric values; do not modify source data."""
+    if not finite_number(value):
+        return "—"
+    value = float(value)
+    if round(value, decimals) == 0:
+        value = 0.0
+    spec = f"{'+' if signed else ''},.{decimals}f"
+    result = format(value, spec)
+    if trim and "." in result:
+        result = result.rstrip("0").rstrip(".")
+    result = result.replace(",", " ").replace(".", ",")
+    return f"{result} {unit}" if unit else result
+
+
+def show_summary(value, plan, *, unit="%", decimals=2,
+                 label="Policijos sistemos rodiklis", plan_missing="Nenustatyta",
+                 value_missing="Nėra duomenų", lower_is_better=False, signed=False):
+    """One consistent three-card summary, using only existing fact and plan values."""
+    delta_unit = "proc. p." if unit == "%" else unit
+    actual = format_value(value, unit, decimals, signed=signed) if finite_number(value) else value_missing
+    target = format_value(plan, unit, decimals, trim=True) if finite_number(plan) else plan_missing
+    delta = format_value(float(value) - float(plan), delta_unit, decimals, signed=True) if finite_number(value) and finite_number(plan) else "—"
+    a, b, c = st.columns(3)
+    a.metric(label, actual, border=True)
+    b.metric("Siektina reikšmė", target, border=True)
+    c.metric("Skirtumas nuo plano", delta, border=True,
+             help=("Faktinė reikšmė minus siektina reikšmė. Mažesnė reikšmė yra geresnė."
+                   if lower_is_better else "Faktinė reikšmė minus siektina reikšmė."))
+
 
 def green_gradient(values):
     v = np.asarray(values, dtype=float)
@@ -26,32 +69,131 @@ def green_gradient(values):
     colors = sample_colorscale("Greens", scores.tolist()) if len(v) else []
     return [c if ok else "#BDBDBD" for c, ok in zip(colors, good)]
 
-def show_chart(fig, *, comparison=False, semantic_colors=False):
-    """Apply visual styling without replacing traces or reference values."""
+
+def _reference_text(label, unit, decimals):
+    # Preserve the year and the actual reference amount; only format its label.
+    label = re.sub(r"^Policijos sistemos:", "Policijos sistema:", label)
+    label = label.replace("Plano riba:", "Siektina reikšmė:")
+    label = re.sub(r" m\. planas:", " m. siektina reikšmė:", label)
+    match = re.match(r"^(.*(?:Policijos sistema|Siektina reikšmė|siektina reikšmė):)\s*([+-]?\d[\d ]*(?:[.,]\d+)?)\s*(?:%|d\.|sk\.)?$", label)
+    if match:
+        prefix, number = match.groups()
+        value = float(number.replace(" ", "").replace(",", "."))
+        return f"{prefix} {format_value(value, unit, decimals, trim=not prefix.startswith('Policijos sistema'), signed=number.startswith('+'))}"
+    return label
+
+
+def _mark_empty_bars(fig, unit):
+    """Make zero and undefined bars distinguishable without creating new hover content."""
+    existing = [str(t) for tr in fig.data if tr.type == "scatter" for t in (tr.text if tr.text is not None and not isinstance(tr.text, str) else [tr.text])]
+    has_zero = any(t.startswith("0 ") or t == "0" for t in existing)
+    has_missing = any(t in {"Neskaičiuojama", "Nėra reikšmės"} for t in existing)
+    # The asset recovery indicator already supplies its own accurate custom markers.
+    if has_zero or has_missing:
+        return has_zero, has_missing
+    for trace in tuple(fig.data):
+        if trace.type != "bar" or trace.x is None:
+            continue
+        vals = np.asarray(trace.x, dtype=float)
+        labels = list(trace.y)
+        zeros = np.flatnonzero(np.isfinite(vals) & (vals == 0))
+        missing = np.flatnonzero(~np.isfinite(vals))
+        for indices, is_missing in ((zeros, False), (missing, True)):
+            if not len(indices):
+                continue
+            has_missing |= is_missing
+            has_zero |= not is_missing
+            opts = {"hoverinfo": "skip"} if is_missing else {
+                "hovertemplate": trace.hovertemplate,
+                "customdata": None if trace.customdata is None else [trace.customdata[i] for i in indices],
+                "hovertext": None if trace.hovertext is None else [trace.hovertext[i] for i in indices],
+            }
+            fig.add_trace(go.Scatter(x=[0] * len(indices), y=[labels[i] for i in indices],
+                mode="markers+text", text=["Nėra reikšmės" if is_missing else f"0 {unit}"] * len(indices),
+                textposition="middle right", marker=dict(color="#777777" if is_missing else GREEN,
+                size=9, symbol="x" if is_missing else "circle"), showlegend=False, **opts))
+    return has_zero, has_missing
+
+
+def _history_range(fig, *, zero_origin=False):
+    """Use one untruncated adaptive rule; include plan lines in the visible range."""
+    values = []
+    for trace in fig.data:
+        if trace.y is not None:
+            values.extend(float(y) for y in trace.y if finite_number(y))
+    for shape in fig.layout.shapes:
+        if shape.yref in (None, "y") and shape.y0 == shape.y1 and finite_number(shape.y0):
+            values.append(float(shape.y0))
+    if not values:
+        return None
+    low, high = min(values), max(values)
+    pad = max((high - low) * .10, max(abs(low), abs(high), 1) * .02)
+    if zero_origin:
+        low = min(0, low - pad)
+    else:
+        low = max(0, low - pad) if low >= 0 else low - pad
+    return [low, high + pad]
+
+
+def show_chart(fig, *, comparison=False, semantic_colors=False,
+               unit="%", decimals=2, system=True, plan=True, individual=False,
+               color_meaning=None, zero_origin=False, axis_title=None):
+    """Apply shared chart styling and reference legend, without changing valid hover templates."""
     fig.update_layout(template="plotly_white", font=dict(size=14, color=FONT),
                       paper_bgcolor="white", plot_bgcolor="white", separators=", ",
                       hoverlabel=dict(bgcolor="white", font_size=13, font_color=FONT, align="left"))
-    for axis in [fig.layout.xaxis, fig.layout.yaxis]:
-        title = axis.title.text or ""
-        if "(%)" in title or "(proc.)" in title:
-            axis.ticksuffix = " %"
+    title = axis_title or f"Rodiklio reikšmė ({unit})"
+    ticksuffix = f" {unit}" if unit == "%" else ""
+    tickformat = ",.0f" if decimals == 0 else ",.2~f"
     if comparison:
         for trace in fig.data:
-            if trace.type == "bar":
-                if not semantic_colors:
-                    trace.marker.color = green_gradient(trace.x)
-                    trace.marker.colorscale = None
-                    trace.marker.showscale = False
+            if trace.type == "bar" and not semantic_colors:
+                trace.marker.color = green_gradient(trace.x)
+                trace.marker.colorscale = None
+                trace.marker.showscale = False
+        has_zero, has_missing = _mark_empty_bars(fig, unit)
         fig.update_layout(height=650, bargap=.18, showlegend=False,
-                          margin=dict(l=15, r=45, t=max(105, fig.layout.margin.t or 0), b=60))
+                          margin=dict(l=15, r=60, t=115, b=65))
+        # Keep reference labels inside the plotting area when a line is near an edge.
+        bar_values = [float(v) for tr in fig.data if tr.type == "bar" for v in tr.x if finite_number(v)]
+        ref_values = [float(a.x) for a in fig.layout.annotations
+                      if (a.xref in (None, "x") and finite_number(a.x))]
+        bounds = fig.layout.xaxis.range
+        low, high = (map(float, bounds) if bounds is not None and len(bounds) == 2 else
+                     (min([0] + bar_values + ref_values), max([0] + bar_values + ref_values)))
+        def anchor(annotation):
+            if not finite_number(annotation.x) or high <= low:
+                return "center"
+            relative = (float(annotation.x) - low) / (high - low)
+            return "left" if relative < .20 else "right" if relative > .80 else "center"
         for annotation in fig.layout.annotations:
-            label = annotation.text or ""
-            if label.startswith(("Policijos sistema:", "Policijos sistemos:")):
+            label = _reference_text(annotation.text or "", unit, decimals)
+            annotation.text = label
+            if label.startswith("Policijos sistema:"):
                 annotation.font.color = ORANGE
-            elif label.startswith(("Siektina reikšmė:", "Plano riba:")):
+                annotation.yref, annotation.y, annotation.xanchor = "paper", 1.14, anchor(annotation)
+                annotation.showarrow = False
+            elif label.startswith("Siektina reikšmė:"):
                 annotation.font.color = RED
-        fig.update_xaxes(showgrid=False)
+                annotation.yref, annotation.y, annotation.xanchor = "paper", 1.04, anchor(annotation)
+                annotation.showarrow = False
+        fig.update_xaxes(title_text=title, ticksuffix=ticksuffix, tickformat=tickformat, showgrid=False)
         fig.update_yaxes(showgrid=False, automargin=True)
+        st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo": False})
+        notes = []
+        if system:
+            notes.append("Oranžinis punktyras – Policijos sistemos rodiklis.")
+        if plan:
+            notes.append("Raudonas punktyras – siektina reikšmė." if not individual else
+                         "Raudoni punktyrai – individualios VPK siektinos reikšmės.")
+        if color_meaning:
+            notes.append(color_meaning)
+        if has_zero:
+            notes.append("Žalias taškas – 0.")
+        if has_missing:
+            notes.append("Pilkas kryželis – reikšmė nepateikta arba neskaičiuojama.")
+        if notes:
+            st.caption(" ".join(notes))
     else:
         for trace in fig.data:
             if trace.type != "scatter":
@@ -60,11 +202,9 @@ def show_chart(fig, *, comparison=False, semantic_colors=False):
             match = re.match(r"^(\d{4}) m\.", name)
             if match:
                 trace.line.color = year_color(match.group(1))
-                # Keep separately identified comparison series dashed.
                 if "markers" in (trace.mode or ""):
                     trace.mode = "lines+markers"
                     trace.text = None
-                    # Emphasize 2026 while retaining the shared year palette.
                     is_highlighted = int(match.group(1)) == 2026
                     trace.line.width = 5 if is_highlighted else 2.5
                     trace.marker.size = 11 if is_highlighted else 7
@@ -73,27 +213,46 @@ def show_chart(fig, *, comparison=False, semantic_colors=False):
             elif name.startswith(("Planas", "Siektina reikšmė")):
                 trace.line.color = RED
                 trace.line.dash = "dash"
-        # Two panels with different units (KET) retain their own axes.
-        multi_axis = bool(fig.layout.to_plotly_json().get("xaxis2"))
+        for annotation in fig.layout.annotations:
+            annotation.text = _reference_text(annotation.text or "", unit, decimals)
         fig.update_layout(height=550, legend=dict(title="Metai", orientation="v", x=1.02, y=1),
-                          margin=dict(l=65 if multi_axis else 15, r=70 if multi_axis else 45,
-                                      t=max(55, fig.layout.margin.t or 0), b=65),
-                          hovermode="closest")
-        fig.update_xaxes(automargin=True, gridcolor="#E5ECF6")
-        fig.update_yaxes(automargin=True, gridcolor="#E5ECF6")
-    st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo": False})
+                          margin=dict(l=15, r=65, t=65, b=65), hovermode="closest")
+        fig.update_xaxes(title_text="Ataskaitinio laikotarpio pabaiga", automargin=True, gridcolor="#E5ECF6")
+        limits = _history_range(fig, zero_origin=zero_origin)
+        fig.update_yaxes(title_text=title, ticksuffix=ticksuffix, tickformat=tickformat,
+                         automargin=True, gridcolor="#E5ECF6")
+        if limits is not None:
+            fig.update_yaxes(range=limits, autorange=False)
+        st.plotly_chart(fig, width="stretch", theme=None, config={"displaylogo": False})
+
 
 def territory_label(value):
     if value == "Visa Lietuva":
         return "Policijos sistemos"
     return value + " VPK" if isinstance(value, str) and value.endswith(" aps.") else value
 
-def show_table(table, **kwargs):
+
+def show_table(table, *, unit="%", decimals=2):
+    """Place comparable values first; retain all source columns and numeric CSV data."""
     table = table.copy()
+    actual, plan = f"Rodiklio reikšmė ({unit})", f"Siektina reikšmė ({unit})"
+    actual_aliases = {"Rodiklio reikšmė", "Rodiklis (%)", "Rodiklis (sk.)", "Pokytis (%)"}
+    plan_aliases = {"Siektina reikšmė", "Siektina reikšmė (%)", "Siektina reikšmė (sk.)"}
+    table = table.rename(columns={c: actual if c in actual_aliases else plan for c in table if c in actual_aliases | plan_aliases})
     if "Teritorija / įstaiga" in table:
         table["Teritorija / įstaiga"] = table["Teritorija / įstaiga"].map(territory_label)
-        table = table.sort_values("Teritorija / įstaiga")
-    st.dataframe(table.round(2), hide_index=True, width="stretch")
+        table = (table.assign(_system_first=table["Teritorija / įstaiga"].ne("Policijos sistemos"))
+                 .sort_values(["_system_first", "Teritorija / įstaiga"]).drop(columns="_system_first"))
+    first = [c for c in ["Teritorija / įstaiga", actual, plan, "Įvykdymas nuo plano (%)"] if c in table]
+    table = table[first + [c for c in table if c not in first]]
+    config = {}
+    for c in table.select_dtypes(include="number").columns:
+        v = table[c].dropna()
+        places = decimals if c == actual else (0 if (v % 1 == 0).all() else 2)
+        config[c] = st.column_config.NumberColumn(format=f"%.{places}f")
+    st.dataframe(table, hide_index=True, width="stretch", column_config=config)
+    if table.isna().any().any():
+        st.caption("Tuščia reikšmė – duomenų nėra, reikšmė neskaičiuojama arba planas nenustatytas.")
     st.download_button("Atsisiųsti laikotarpio duomenis (CSV)",
                        data=table.to_csv(index=False).encode("utf-8-sig"),
                        file_name="laikotarpio_duomenys.csv", mime="text/csv")

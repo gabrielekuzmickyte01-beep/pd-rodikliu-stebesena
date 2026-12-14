@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Aps. VPK prižiūrimų savivaldybių teritorijų, kuriose mobiliųjų greičio matuoklių PoliScan FM1 faktinis kontrolės laikas proporcingas registruotų eismo įvykių pasiskirstymui, dalis"
@@ -44,7 +44,6 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti FM1 duomenų: {exc}")
         return
-    st.subheader(INDICATOR)
     cy,cq=st.columns(2)
     with cy:
         year=st.selectbox("Metai",sorted(d.year.unique(),reverse=True),key="fm1_year")
@@ -54,11 +53,8 @@ def render():
     system=period.loc[period.territory==SYSTEM].iloc[0]
     target=float(system.target)
     national=float(system.value)
-    m1,m2,m3=st.columns(3)
-    m1.metric("Policijos sistemos rodiklis",f"{national:.2f} %")
-    m2.metric("Siektina reikšmė",f"{target:g} %")
-    m3.metric("Įvykdymas nuo plano",f"{system.achievement:.2f} %")
-    st.subheader("Apskričių VPK palyginimas")
+    show_summary(national, target)
+    st.subheader(COMPARISON_TITLE)
     bars=period[period.territory!=SYSTEM].sort_values("value")
     hover=("<b>%{y}</b><br>Rodiklio reikšmė: %{x:.2f} %<br>Kriterijų atitiko savivaldybių: %{customdata[0]:.0f}<br>Iš viso savivaldybių: %{customdata[1]:.0f}<br>Siektina reikšmė: %{customdata[2]:g} %<br>Įvykdymas nuo plano: %{customdata[3]:.2f} %<extra></extra>")
     fig=go.Figure(go.Bar(x=bars.value,y=bars.territory,orientation="h",customdata=bars[["compliant","total","target","achievement"]].to_numpy(),hovertemplate=hover))

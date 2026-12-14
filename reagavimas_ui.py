@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 CSV = Path(__file__).resolve().parent / "reagavimas_ab.csv"
@@ -56,7 +56,6 @@ def render(category):
         st.error(f"Nepavyko įkelti reagavimo duomenų: {exc}")
         return
     segment = data.loc[data.category == category]
-    st.subheader(INDICATORS[category])
     cy, cq = st.columns(2)
     with cy:
         year = st.selectbox("Metai", sorted(segment.year.unique(), reverse=True), key=f"response_{category}_year")
@@ -66,9 +65,9 @@ def render(category):
     period = segment[(segment.year == year) & (segment.quarter == quarter)]
     system = period.loc[period.territory == TOTAL].iloc[0]
     national = float(system.value)
-    st.caption(f"Siektina reikšmė: {int(system.target)} %. Rezultatai kaupiamieji nuo metų pradžios iki {QUARTERS[quarter]} pabaigos.")
+    show_summary(national, system.target)
 
-    st.subheader("Apskričių VPK palyginimas")
+    st.subheader(COMPARISON_TITLE)
     bars = period.loc[period.territory != TOTAL].sort_values("value", ascending=True)
     fig = go.Figure(go.Bar(
         x=bars.value, y=bars.territory, orientation="h",
@@ -89,23 +88,14 @@ def render(category):
                       margin=dict(l=5,r=30,t=55,b=40))
     fig.update_xaxes(range=[0,105])
     show_chart(fig, comparison=True)
-    st.caption("Oranžinė punktyrinė linija – koordinatoriaus pateiktas bendras Policijos sistemos rodiklis. Raudonas punktyras – siektina reikšmė. Užvedus pelę matomi įvykių skaičiai.")
     delta_on_time = int(system.on_time) - int(bars.on_time.sum())
     delta_total = int(system.total_events) - int(bars.total_events.sum())
     if delta_on_time or delta_total:
-        st.info("Pastaba. Policijos sistemos bendri skaičiai gali skirtis nuo apskričių VPK sumos, nes į įvykius reaguoja ir Policijos departamento padaliniai. Bendram rodikliui naudojami koordinatoriaus pateikti duomenys. "
+        st.caption("Pastaba. Policijos sistemos bendri skaičiai gali skirtis nuo apskričių VPK sumos, nes į įvykius reaguoja ir Policijos departamento padaliniai. Bendram rodikliui naudojami koordinatoriaus pateikti duomenys. "
                 f"Skirtumas šį laikotarpį: laiku reaguota {delta_on_time:+d}, visi įvykiai {delta_total:+d}.")
     territories = [TOTAL] + sorted(t for t in segment.territory.unique() if t != TOTAL)
     territory = st.selectbox(HISTORY_LABEL, territories, key=f"response_{category}_territory")
-    selected = period.loc[period.territory == territory].iloc[0]
-    local = float(selected.value)
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Pasirinktos teritorijos rodiklis", f"{local:.2f} %")
-    m2.metric("Policijos sistemos rodiklis", f"{national:.2f} %")
-    m3.metric("Skirtumas nuo bendro rodiklio", f"{local-national:+.2f} proc. p.")
-
     st.subheader(f"Istorinė dinamika – {territory}")
-    st.caption("Kiekvienas ketvirtis rodo kaupiamąjį rezultatą nuo metų pradžios.")
     trend = go.Figure()
     for y in sorted(segment.year.unique()):
         part = segment[(segment.year == y) & (segment.territory == territory)].sort_values("quarter")

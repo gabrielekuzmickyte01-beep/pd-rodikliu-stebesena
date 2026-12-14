@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Pranešimų, į kuriuos buvo reaguota, fiksavimas mobiliosiomis vaizdo stebėjimo priemonėmis, proc."
@@ -138,8 +138,6 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti vaizdo fiksavimo duomenų: {exc}")
         return
-    st.subheader(INDICATOR)
-    st.caption("Kaupiamieji duomenys, atnaujinami kas pusmetį.")
     cy, cq = st.columns(2)
     with cy:
         year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="bodycam_year")
@@ -147,9 +145,9 @@ def render():
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: PERIODS[q], key="bodycam_quarter")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
-    st.subheader("Apskričių VPK palyginimas")
+    show_summary(period.loc[period["Įstaiga"] == TOTAL, "Rodiklis"].iloc[0], period[PLAN].iloc[0])
+    st.subheader(COMPARISON_TITLE)
     show_chart(comparison(period), comparison=True)
-    st.caption("Oranžinis punktyras – Policijos sistemos rezultatas; raudonas – siektina reikšmė.")
     if year == 2024 and quarter == 2:
         st.caption(NOTE)
     territories = [TOTAL] + sorted(AGENCIES)
@@ -165,5 +163,5 @@ def render():
                    "į įvykio vietą (pradėtas ikiteisminis tyrimas, IBPS patikslinimo medžiaga, "
                    "administracinio nusižengimo teisena arba nustatytas SAA įvykio tipas). "
                    "B – iš jų įvykiai, kurių vaizdo duomenys įkelti į centralizuotą vaizdo duomenų saugyklą. "
-                   "Policijos sistemos rodiklis skaičiuojamas iš apskričių VPK A ir B sumų.")
+                   "Policijos sistemos rodiklis skaičiuojamas iš apskričių VPK A ir B sumų. Duomenys atnaujinami kas pusmetį.")
 

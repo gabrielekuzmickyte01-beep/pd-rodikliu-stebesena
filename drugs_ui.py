@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -63,8 +63,8 @@ def gradient_colors(values):
 
 
 def draw_bar(period, country_value):
-    counties = period[period["territory"] != "Visa Lietuva"].sort_values("growth_percent")
-    shown = counties.dropna(subset=["growth_percent"])
+    counties = period[period["territory"] != "Visa Lietuva"].sort_values("growth_percent", na_position="first")
+    shown = counties
     figure = go.Figure()
     figure.add_trace(go.Bar(
         x=shown["growth_percent"], y=shown["territory"].map(territory_label), orientation="h",
@@ -84,11 +84,9 @@ def draw_bar(period, country_value):
                          yaxis_title="", margin=dict(l=5, r=30, t=50, b=35))
     year = int(period.year.iloc[0])
     comparison_plan(figure, "growth", year, shown.territory.tolist())
-    show_chart(figure, comparison=True, semantic_colors=True)
-    st.caption(plan_caption("growth",year))
-    unavailable = counties[counties["growth_percent"].isna()]["territory"].tolist()
-    if unavailable:
-        st.caption("Neapskaičiuotas procentas (ankstesnių metų reikšmė 0): " + ", ".join(unavailable))
+    show_chart(figure, comparison=True, semantic_colors=True, system=pd.notna(country_value),
+               plan=target("growth", year) is not None,
+               color_meaning="Žalia – nusikaltimų skaičiaus didėjimas, raudona – mažėjimas; tai nėra plano įvykdymo žymėjimas.")
 
 
 def draw_trend(data, territory, metric):
@@ -126,7 +124,8 @@ def draw_trend(data, territory, metric):
     if is_growth:
         history_plan(figure, "growth", data.year.unique(), territory)
     figure.update_layout(**layout)
-    show_chart(figure)
+    show_chart(figure, unit="%" if is_growth else "sk.", decimals=2 if is_growth else 0,
+               zero_origin=not is_growth, axis_title="Pokytis (%)" if is_growth else "Nusikaltimų skaičius (sk.)")
 
 
 def render():
@@ -137,7 +136,6 @@ def render():
         st.error(f"Nepavyko įkelti narkotinių medžiagų rodiklio: {exc}")
         return
 
-    st.subheader(INDICATOR)
     c_year, c_month = st.columns(2)
     with c_year:
         years = sorted(data["year"].unique().tolist(), reverse=True)
@@ -152,28 +150,12 @@ def render():
         st.error("Pasirinktam laikotarpiui trūksta bendro rodiklio")
         return
     country_value = country.iloc[0]["growth_percent"]
+    show_summary(country_value, target("growth", year), signed=True)
 
-    st.subheader("Apskričių VPK, LKPB ir PD prie VRM palyginimas")
+    st.subheader(COMPARISON_TITLE)
     draw_bar(period, country_value)
-    st.caption("Oranžinė punktyrinė linija – policijos sistemos (IRD eilutės „Polic. įstaigos“) rodiklis. "
-               "LKPB ir PD prie VRM jau įtraukti į bendrą rezultatą; jų antrą kartą nepridedame. "
-               "Teigiamos reikšmės žalios, neigiamos – raudonos.")
-
     territories = ["Visa Lietuva"] + sorted(t for t in data["territory"].unique() if t != "Visa Lietuva")
     territory = st.selectbox(HISTORY_LABEL, territories, key="drugs_territory", format_func=territory_label)
-    selected = period[period["territory"] == territory]
-    if len(selected) != 1 or len(country) != 1:
-        st.error("Pasirinktam laikotarpiui trūksta duomenų")
-        return
-    selected_value = selected.iloc[0]["growth_percent"]
-    diff = selected_value - country_value
-    col1, col2, col3 = st.columns(3)
-    col1.metric("Pasirinktos teritorijos rodiklis", fmt_percent(selected_value))
-    col2.metric("Policijos sistemos rodiklis", fmt_percent(country_value))
-    col3.metric("Skirtumas nuo bendro rodiklio",
-                "Neskaičiuojama" if pd.isna(diff) else f"{diff:+.2f} proc. p.")
-
-
     st.subheader(f"Procentinio pokyčio dinamika – {territory_label(territory)}")
     draw_trend(data, territory, "growth_percent")
     st.subheader(f"Užregistruotų nusikaltimų skaičiaus dinamika – {territory_label(territory)}")
@@ -188,5 +170,5 @@ def render():
         st.caption("R-07-011-11-02-01-06. Formulė: (einamųjų metų skaičius – ankstesnių metų skaičius) / "
                    "ankstesnių metų skaičius × 100. BK 260, BK 260¹, BK 261 str.; EK-ITĮ 12 psl. "
                    "Duomenys kaupiamieji nuo sausio. Kai ankstesnių metų skaičius lygus nuliui, "
-                   "procentinis pokytis neskaičiuojamas.")
+                   "procentinis pokytis neskaičiuojamas. Policijos sistemos rodiklis iš IRD „Polic. įstaigos“ jau apima LKPB ir PD prie VRM.")
 

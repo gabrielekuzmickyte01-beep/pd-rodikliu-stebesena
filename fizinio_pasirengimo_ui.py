@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Policijos pareigūnų, atitinkančių fizinio pasirengimo ir papildomus reikalavimus, susijusius su fiziniais ir praktiniais gebėjimais eiti tam tikras pareigas, dalis"
@@ -159,8 +159,6 @@ def render():
     except Exception as exc:
         st.error(f"Nepavyko įkelti fizinio pasirengimo duomenų: {exc}")
         return
-    st.subheader(INDICATOR)
-    st.caption("Rankiniu būdu atnaujinami kaupiamieji duomenys. Šaltiniai: koordinatorių duomenys, PD ŽIV / LPM duomenys ir PD metinė ataskaita.")
     cy, cq = st.columns(2)
     with cy:
         year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="fitness_year")
@@ -168,9 +166,10 @@ def render():
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
         quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key=f"fitness_quarter_{year}")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
-    st.subheader("Apskričių VPK, LKPB, LPM ir PD prie VRM palyginimas")
-    show_chart(comparison(period), comparison=True)
-    st.caption("Oranžinis punktyras – Policijos sistemos rezultatas; raudonas – siektina reikšmė. 2024 m. bendro sistemos rodiklio nėra.")
+    system = period[period["Įstaiga"] == SYSTEM]
+    show_summary(None if system.empty else system["Rodiklis"].iloc[0], period["Siektina reikšmė"].iloc[0])
+    st.subheader(COMPARISON_TITLE)
+    show_chart(comparison(period), comparison=True, system=not system.empty)
     agencies = ([SYSTEM] if SYSTEM in set(d["Įstaiga"]) else []) + sorted(set(d["Įstaiga"]) - {SYSTEM})
     territory = st.selectbox(HISTORY_LABEL, agencies, key="fitness_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
@@ -180,6 +179,6 @@ def render():
             "Įstaiga": "Teritorija / įstaiga", "A": "Normatyvus išlaikė", "B": "Vertinami pareigūnai",
             "Rodiklis": "Rodiklis (%)", "Siektina reikšmė": "Siektina reikšmė (%)"})
         show_table(table)
-        st.caption("Pirminės reikšmės ir patvirtinimo pagrindai išsaugoti pradiniame CSV.")
+        st.caption("Šaltiniai: koordinatorių duomenys, PD ŽIV / LPM duomenys ir PD metinė ataskaita. Pirminės reikšmės ir patvirtinimo pagrindai išsaugoti CSV.")
         st.caption("Rodiklis = A / B × 100. A – pareigūnai, išlaikę visus kontrolinius normatyvus; B – vertinamos užimtos pareigybės, neįskaitant vaiko priežiūros atostogose esančių pareigūnų. Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė, o pradinė išsaugota pradiniame CSV.")
 

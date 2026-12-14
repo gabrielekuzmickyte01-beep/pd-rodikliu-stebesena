@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -58,7 +58,6 @@ def render():
         st.error(f"Nepavyko įkelti septintojo rodiklio: {exc}")
         return
 
-    st.subheader(INDICATOR)
     c1, c2 = st.columns(2)
     with c1:
         year = st.selectbox("Metai", sorted(data.year.unique(), reverse=True), key="seventh_year")
@@ -72,11 +71,12 @@ def render():
         st.error("Pasirinktam laikotarpiui trūksta bendro rodiklio")
         return
     total_value = float(total.iloc[0]["value"])
+    show_summary(total_value, target("assets_3y", year))
 
-    st.subheader("Apskričių VPK, LKPB ir PD prie VRM palyginimas")
+    st.subheader(COMPARISON_TITLE)
     bars = period[period.territory != TOTAL].copy()
     # Mažiausios ir N/A reikšmės apačioje; teigiamos – didėjančia tvarka link viršaus.
-    bars["sort_value"] = bars.value.fillna(0)
+    bars["sort_value"] = bars.value.fillna(float("-inf"))
     bars = bars.sort_values(["sort_value", "territory"], ascending=[True, True])
     valid = bars[bars.value.notna()]
     zero = valid[valid.value == 0]
@@ -116,27 +116,11 @@ def render():
     )
     plot.update_xaxes(rangemode="tozero")
     comparison_plan(plot, "assets_3y", year, bars.territory.tolist())
-    show_chart(plot, comparison=True)
-    st.caption(plan_caption("assets_3y",year))
-    st.caption("Žalias gradientas – apskaičiuoti rodikliai; žalias taškas – 0 %; pilkas kryželis – neskaičiuojama (B + C = 0). Oranžinė punktyrinė linija – oficialus bendras Policijos sistemos rodiklis. Užvedus pelę pateikiami A, B ir C skaičiai.")
+    show_chart(plot, comparison=True, system=pd.notna(total_value), plan=target("assets_3y", year) is not None)
 
     territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
     territory = st.selectbox(HISTORY_LABEL, territories, key="seventh_territory", format_func=territory_label)
-    chosen = period.loc[period.territory == territory]
-    if len(chosen) != 1 or len(total) != 1:
-        st.error("Pasirinktame laikotarpyje trūksta duomenų")
-        return
-    chosen_value = float(chosen.iloc[0]["value"])
-
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Pasirinktos teritorijos / įstaigos rodiklis", fmt(chosen_value))
-    m2.metric("Policijos sistemos rodiklis", fmt(total_value))
-    diff = chosen_value - total_value
-    m3.metric("Skirtumas nuo bendro rodiklio", "Neskaičiuojama" if pd.isna(diff) else f"{diff:+.2f} proc. p.")
-
-
     st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
-    st.caption("Lyginami tų pačių mėnesių kaupiamieji laikotarpiai. Istorijoje rodomi visi turimi mėnesiai, nepriklausomai nuo viršuje pasirinkto mėnesio.")
     trend = go.Figure()
     for historical_year in sorted(data.year.unique()):
         part = data[(data.year == historical_year) & (data.territory == territory)].sort_values("month")

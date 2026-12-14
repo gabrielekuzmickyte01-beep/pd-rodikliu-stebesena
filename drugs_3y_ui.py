@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -54,7 +54,6 @@ def render():
         st.error(f"Nepavyko įkelti šeštojo rodiklio: {exc}")
         return
 
-    st.subheader(INDICATOR)
     c1, c2 = st.columns(2)
     with c1:
         years = sorted(data["year"].unique(), reverse=True)
@@ -70,9 +69,10 @@ def render():
         return
     overall = overall.iloc[0]
     national = float(overall["value"])
+    show_summary(national, target("drugs_3y", year))
 
-    st.subheader("Apskričių VPK, LKPB ir PD prie VRM palyginimas")
-    comparison = period[(period.territory != TOTAL) & period.value.notna()].sort_values("value")
+    st.subheader(COMPARISON_TITLE)
+    comparison = period[period.territory != TOTAL].sort_values("value", na_position="first")
     figure = go.Figure(go.Bar(
         x=comparison.value, y=comparison.territory.map(territory_label), orientation="h",
         marker=dict(color=comparison.value, colorscale="Greens", showscale=False),
@@ -83,26 +83,11 @@ def render():
         figure.add_vline(x=national, line_dash="dash", line_color=ORANGE, annotation_text=f"Policijos sistemos: {national:.2f} %")
     figure.update_layout(template="plotly_white", height=570, xaxis_title="Per trejus metus ištirtų nusikaltimų dalis (%)", yaxis_title="", margin=dict(l=5, r=25, t=50, b=35), showlegend=False)
     comparison_plan(figure, "drugs_3y", year, comparison.territory.tolist())
-    show_chart(figure, comparison=True)
-    st.caption(plan_caption("drugs_3y",year))
-    st.caption("Oranžinė linija – oficialus bendras Policijos sistemos rodiklis. Įstaigų procentai nesumuojami.")
+    show_chart(figure, comparison=True, system=pd.notna(national), plan=target("drugs_3y", year) is not None)
 
     territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
     territory = st.selectbox(HISTORY_LABEL, territories, key="sixth_territory", format_func=territory_label)
-    selected = period.loc[period.territory == territory]
-    if len(selected) != 1:
-        st.error("Pasirinktam laikotarpiui trūksta įstaigos arba bendro rodiklio")
-        return
-    selected = selected.iloc[0]
-    chosen = float(selected["value"])
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Pasirinktos įstaigos rodiklis", "Neskaičiuojama" if pd.isna(chosen) else f"{chosen:.2f} %")
-    m2.metric("Policijos sistemos rodiklis", "Neskaičiuojama" if pd.isna(national) else f"{national:.2f} %")
-    m3.metric("Skirtumas nuo bendro rodiklio", "Neskaičiuojama" if pd.isna(chosen - national) else f"{chosen - national:+.2f} proc. p.")
-
-
     st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
-    st.caption("Istoriniame grafike kiekvieniems metams rodome visus turimus mėnesius. Viršuje pasirinktas mėnuo taikomas įstaigų palyginimui.")
     trend = go.Figure()
     for historical_year in sorted(data.year.unique()):
         segment = data[(data.year == historical_year) & (data.territory == territory)].sort_values("month")
@@ -122,14 +107,11 @@ def render():
         margin=dict(l=15, r=25, t=30, b=45), legend_title="Metai / įstaiga")
     history_plan(trend, "drugs_3y", data.year.unique(), territory)
     show_chart(trend)
-    if len(data.year.unique()) < 3:
-        st.caption("Šiuo metu istoriniame grafike matomi tik CSV turimi metai. 2024 ir 2025 m. linijos atsiras įkėlus jų apskaičiuotas reikšmes.")
 
     with st.expander(TABLE_TITLE):
         table = period[["territory", "investigated_year_1", "investigated_year_2", "investigated_current", "registered_year_1", "registered_year_2", "registered_current", "investigated_3y", "registered_3y", "value"]].sort_values("territory")
         table = table.rename(columns={"territory": "Teritorija / įstaiga", "investigated_year_1": "Ištirta pirmaisiais metais", "investigated_year_2": "Ištirta antraisiais metais", "investigated_current": "Ištirta einamaisiais metais", "registered_year_1": "Užregistruota pirmaisiais metais", "registered_year_2": "Užregistruota antraisiais metais", "registered_current": "Užregistruota einamaisiais metais", "investigated_3y": "Ištirta per 3 metus", "registered_3y": "Užregistruota per 3 metus", "value": "Rodiklis (%)"})
         table["Siektina reikšmė (%)"] = target("drugs_3y",year)
         show_table(table)
-        st.caption("Visų laikotarpių metinės sudedamosios dalys patikrintos pagal IRD ataskaitas.")
-        st.caption("Formulė: (per paskutinius 3 metus ištirta / per paskutinius 3 metus užregistruota) × 100. Pirmieji du metai – pilni kalendoriniai metai; einamieji metai – iki pasirinkto mėnesio pabaigos. Šaltinis: IRD EK-ITĮ, 12 ir 13 psl., BK 260, 260¹ ir 261 str.")
+        st.caption("Formulė: (per paskutinius 3 metus ištirta / per paskutinius 3 metus užregistruota) × 100. Pirmieji du metai – pilni kalendoriniai metai; einamieji metai – iki pasirinkto mėnesio pabaigos. Šaltinis: IRD EK-ITĮ, 12 ir 13 psl., BK 260, 260¹ ir 261 str. Bendras Policijos sistemos rodiklis pateikiamas pagal IRD.")
 

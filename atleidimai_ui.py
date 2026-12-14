@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Atleistų iš policijos sistemos pareigūnų (savanoriškais pagrindais) nuo visų atleistų policijos pareigūnų dalis, proc."
@@ -74,8 +74,6 @@ def render():
         st.error(f"Nepavyko įkelti rodiklio duomenų: {exc}")
         return
 
-    st.subheader(INDICATOR)
-    st.caption("Kuo mažesnė reikšmė, tuo geriau. Planinė riba – ne daugiau kaip 67 %. Ataskaitiniai laikotarpiai kaupiamieji nuo metų pradžios.")
     cy, cq = st.columns(2)
     with cy:
         year = st.selectbox("Metai", sorted(data.year.unique(), reverse=True), key="dismissals_year")
@@ -87,14 +85,10 @@ def render():
     period = data[(data.year == year) & (data.quarter == quarter)]
     overall = period.loc[period.territory == TOTAL].iloc[0]
     national = float(overall.value)
-    m1, m2, m3 = st.columns(3)
-    m1.metric("Policijos sistemos rodiklis", fmt(national))
-    m2.metric("Siektina reikšmė", f"{LIMIT:g} %")
-    m3.metric("Skirtumas nuo plano ribos", "Neskaičiuojama" if pd.isna(national) else f"{national - LIMIT:+.2f} proc. p.")
-    st.caption(f"Pasirinktas laikotarpis: {year} m. {QUARTERS[quarter]} | Siektina reikšmė: {LIMIT:.0f} %.")
+    show_summary(national, LIMIT, lower_is_better=True)
 
-    st.subheader("Apskričių VPK, LKPB, LPM ir PD prie VRM palyginimas")
-    bars = period.loc[period.territory != TOTAL].sort_values(["value", "territory"], ascending=[True, True]).copy()
+    st.subheader(COMPARISON_TITLE)
+    bars = period.loc[period.territory != TOTAL].sort_values(["value", "territory"], ascending=[True, True], na_position="first").copy()
     colors = [bar_color(v) for v in bars.value]
     fig = go.Figure(go.Bar(
         x=bars.value, y=bars.territory, orientation="h",
@@ -125,8 +119,8 @@ def render():
         margin=dict(l=5, r=45, t=105, b=40),
     )
     fig.update_xaxes(range=[0, 105])
-    show_chart(fig, comparison=True, semantic_colors=True)
-    st.caption("Žalia – reikšmė neviršija 67 % plano ribos, raudona – viršija. Viršuje pateikiami didžiausi (blogiausi) rezultatai. Oranžinė linija – Policijos sistemos faktas; raudona – plano riba. Jei atleistų pareigūnų nėra, rodiklis neskaičiuojamas.")
+    show_chart(fig, comparison=True, semantic_colors=True,
+               color_meaning="Žalia – plano riba neviršyta; raudona – viršyta.")
 
     territory = st.selectbox(HISTORY_LABEL, territories, key="dismissals_territory")
     st.subheader(f"Istorinė dinamika – {territory}")
@@ -155,13 +149,12 @@ def render():
         margin=dict(l=15, r=45, t=40, b=45), showlegend=True, legend_title="Metai"
     )
     show_chart(chart)
-    st.caption("Žemiau 67 % ribos – planas pasiektas; virš jos – planas viršytas. Rodiklis apima visą laikotarpį nuo sausio pradžios.")
 
     with st.expander(TABLE_TITLE):
         table = period[["territory", "voluntary", "total", "value", "target", "achievement"]].sort_values("territory").rename(
             columns={"territory": "Teritorija / įstaiga", "voluntary": "Savanoriškai atleista",
                      "total": "Iš viso atleista", "value": "Rodiklis (%)", "target": "Siektina reikšmė (%)", "achievement": "Įvykdymas nuo plano (%)"})
         show_table(table)
-        st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Šaltinis: POLIS PP; ataskaitos pateiktos 2026 m. I–III ketvirčiams.")
+        st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Šaltinis: POLIS PP. Kuo mažesnė reikšmė, tuo geriau: plano riba – ne daugiau kaip 67 %.")
         st.caption("Jeigu ataskaitiniu laikotarpiu nebuvo atleista nė vieno pareigūno, rodiklio reikšmė neskaičiuojama.")
 
