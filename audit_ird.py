@@ -24,7 +24,8 @@ def rows(path):
         return list(csv.DictReader(f))
 
 # Explicit inventory: every menu module must be classified, not just known IRD jobs.
-MANUAL = {"reagavimas_ui","atleidimai_ui","neblaivus_ui","padis_ui","fm1_ui","fizinio_pasirengimo_ui"}
+MANUAL = {"reagavimas_ui","atleidimai_ui","neblaivus_ui","padis_ui","fm1_ui","fizinio_pasirengimo_ui",
+          "prioritetiniai_ket_ui","bodycam_ui"}
 AUTOMATIC = {
     "drugs_ui": ("narkotiku_rodiklis.csv","update_drugs.py","drugs-update.yml"),
     "drugs_3y_ui": ("narkotiku_3_metu_istyrimas.csv","update_drugs_3y.py","drugs-3y-update.yml"),
@@ -66,23 +67,39 @@ def months(start,end):
         y,m=(y+1,1) if m==12 else (y,m+1)
 
 def preceding(y,m): return (y-1,12) if m==1 else (y,m-1)
-def check_series(label, data, total, end):
+def period_bounds(now=None):
+    """Minimum required period (publication grace) and latest completed month."""
+    if now is None:
+        now = datetime.now(ZoneInfo("Europe/Vilnius"))
+    completed = preceding(now.year, now.month)
+    required = preceding(*completed) if now.day <= 15 else completed
+    return required, completed
+
+def check_series(label, data, total, required, completed):
     grouped=defaultdict(list)
     for r in data:
         y,m=int(r["year"]),int(r["month"])
-        if not 1<=m<=12: error(f"{label}: invalid month {y}-{m}")
-        if "quarter" in r and int(r["quarter"])!=(m-1)//3+1: error(f"{label}: incorrect quarter {y}-{m}")
+        if not 1<=m<=12:
+            error(f"{label}: invalid month {y}-{m}")
+            continue
+        if "quarter" in r and int(r["quarter"])!=(m-1)//3+1:
+            error(f"{label}: incorrect quarter {y}-{m}")
+        if (y,m)<START or (y,m)>completed:
+            error(f"{label}: period outside completed reporting months {y}-{m:02d}")
+            continue
         grouped[y,m].append(r["territory"])
     expected=COUNTIES|{total}
     for p, names in grouped.items():
-        if len(names)!=13 or set(names)!=expected:
+        if len(names)!=len(expected) or set(names)!=expected:
             error(f"{label}: missing/duplicate/unknown territory {p}")
+    # An early report is valid. Require continuity through it too, but do
+    # not require the latest completed month until the grace period expires.
+    end=max(required, max(grouped, default=required))
     for p in months(START,end):
         if p not in grouped: error(f"{label}: missing period {p[0]}-{p[1]:02d}")
     if not grouped: error(f"{label}: empty data")
     else:
         latest=max(grouped)
-        if latest>end: warn(f"{label}: latest {latest} newer than audit grace-period cutoff {end}")
         print(f"{label}: {len(data)} records; latest {latest[0]}-{latest[1]:02d}")
 
 def numeric(r,k):
@@ -99,11 +116,39 @@ def check_formula(label,data,numerator,denominator,value,subtract=False):
         if not ((math.isnan(expected) and math.isnan(v)) or math.isclose(expected,v,rel_tol=0,abs_tol=.011)):
             error(f"{label}: formula mismatch {r['year']}-{r['month']} {r['territory']}")
 
+def check_aggregate_counts(label, data, total, fields):
+    """Detect missing, doubled or inconsistent national counts; do not rewrite any values."""
+    grouped=defaultdict(list)
+    for r in data:
+        grouped[int(r["year"]),int(r["month"])].append(r)
+    for (y,m), part in grouped.items():
+        system=[r for r in part if r["territory"]==total]
+        others=[r for r in part if r["territory"]!=total]
+        if len(system)!=1 or len(others)!=len(COUNTIES):
+            error(f"{label}: invalid aggregate membership {y}-{m:02d}")
+            continue
+        for field in fields:
+            whole=numeric(system[0],field)
+            values=[numeric(r,field) for r in others]
+            if not all(math.isfinite(v) and v>=0 for v in [whole,*values]):
+                error(f"{label}: invalid counts {field} {y}-{m:02d}")
+            elif not math.isclose(whole,sum(values),rel_tol=0,abs_tol=1e-8):
+                error(f"{label}: system count differs from institution sum ({field}) {y}-{m:02d}")
+
+def check_main_data(required, completed):
+    main_rows=rows(MAIN[0])
+    configured=set(literal("update_ird.py","INDICATORS"))
+    actual={r["indicator"] for r in main_rows}
+    if configured!=actual: error(f"Main IRD coverage mismatch: {sorted(configured^actual)}")
+    for label in sorted(configured|actual):
+        data=[r for r in main_rows if r["indicator"]==label]
+        check_series(label,data,"Visa Lietuva",required,completed)
+        if data and all(r["unit"]=="%" for r in data):
+            check_aggregate_counts(label,data,"Visa Lietuva",("registered","investigated","remaining"))
+    return configured
+
 def main():
-    now=datetime.now(ZoneInfo("Europe/Vilnius"))
-    # Publication grace through the 15th; not proof that IRD has published.
-    end=preceding(now.year,now.month)
-    if now.day<16: end=preceding(*end)
+    end, completed=period_bounds()
     app=tree("app.py")
     modules={n.module for n in ast.walk(app) if isinstance(n,ast.ImportFrom) and n.module and n.module.endswith("_ui")}
     if modules!=set(AUTOMATIC)|MANUAL:
@@ -117,21 +162,17 @@ def main():
                 if a.name in {"INDICATOR","INDICATORS"} and (a.asname or a.name) not in menu_names:
                     error(f"{n.module}: indicator missing from menu")
     for spec in [MAIN,*AUTOMATIC.values()]: check_workflow(*spec)
-    main_rows=rows(MAIN[0])
-    configured=set(literal("update_ird.py","INDICATORS"))
-    actual={r["indicator"] for r in main_rows}
-    if configured!=actual: error(f"Main IRD coverage mismatch: {sorted(configured^actual)}")
-    for label in sorted(configured|actual):
-        check_series(label,[r for r in main_rows if r["indicator"]==label],"Visa Lietuva",end)
+    configured=check_main_data(end, completed)
     for module,(path,_,_) in AUTOMATIC.items():
         data=rows(path)
         # Match the UI data path as well as the workflow output.
         if path not in (ROOT/(module+".py")).read_text(encoding="utf-8"):
             error(f"{module}: CSV reference missing")
         label=literal(module+".py","INDICATOR")
-        check_series(label,data,"Visa Lietuva" if module=="drugs_ui" else "Policijos sistemos",end)
+        check_series(label,data,"Visa Lietuva" if module=="drugs_ui" else "Policijos sistemos",end,completed)
         if module=="drugs_ui":
             check_formula(label,data,lambda r:numeric(r,"current_total"),lambda r:numeric(r,"previous_total"),"growth_percent",True)
+            check_aggregate_counts(label,data,"Visa Lietuva",("previous_total","current_total"))
         elif module=="drugs_3y_ui":
             check_formula(label,data,lambda r:numeric(r,"investigated_3y"),lambda r:numeric(r,"registered_3y"),"value")
         else:
@@ -139,7 +180,7 @@ def main():
             check_formula(label,data,lambda r:numeric(r,"A_3y"),lambda r:numeric(r,"B_3y")+numeric(r,"C_3y"),"value")
     print(f"Coverage: {len(configured)+len(AUTOMATIC)} automatic IRD indicators; {len(MANUAL)} manual UI modules.")
     print("Manual modules: "+", ".join(sorted(MANUAL)))
-    print(f"Freshness cutoff: {end[0]}-{end[1]:02d}; publication grace through day 15.")
+    print(f"Required through: {end[0]}-{end[1]:02d}; latest allowed completed month: {completed[0]}-{completed[1]:02d}; publication grace through day 15.")
     print("Scope: repository configuration and CSV consistency; not original-source accuracy or successful downloads.")
 
 if __name__=="__main__":
