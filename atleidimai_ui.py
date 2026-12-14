@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Atleistų iš policijos sistemos pareigūnų (savanoriškais pagrindais) nuo visų atleistų policijos pareigūnų dalis, proc."
@@ -145,6 +145,9 @@ def render():
             columns={"territory": "Teritorija / įstaiga", "voluntary": "Savanoriškai atleista",
                      "total": "Iš viso atleista", "value": "Rodiklis (%)", "target": "Siektina reikšmė (%)", "achievement": "Įvykdymas nuo plano (%)"})
         show_table(table)
-        st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Kuo mažesnė reikšmė, tuo geriau: plano riba – ne daugiau kaip 67 %.")
-        st.caption("Jeigu ataskaitiniu laikotarpiu nebuvo atleista nė vieno pareigūno, rodiklio reikšmė neskaičiuojama.")
+        show_formula("A / B × 100", {
+            "A": "savanoriškai atleistų pareigūnų skaičius",
+            "B": "visų atleistų pareigūnų skaičius",
+        },
+            notes="Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Kuo mažesnė reikšmė, tuo geriau: plano riba – ne daugiau kaip 67 %. Kai B = 0, rodiklio reikšmė neskaičiuojama.")
 

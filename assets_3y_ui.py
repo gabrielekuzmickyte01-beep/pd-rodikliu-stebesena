@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -155,5 +155,10 @@ def render():
         table = period[["territory", "A_3y", "B_3y", "C_3y", "value"]].sort_values("territory").rename(columns={"territory": "Teritorija / įstaiga", "A_3y": "Ištirta per 3 metus (A)", "B_3y": "Užregistruota per 3 metus (B)", "C_3y": "Iš ankstesnių laikotarpių (C)", "value": "Rodiklis (%)"})
         table["Siektina reikšmė (%)"] = target("assets_3y",year)
         show_table(table)
-        st.caption("Formulė: A / (B + C) × 100. A – per trejus metus ištirta; B – per trejus metus užregistruota; C – ankstesniais laikotarpiais užregistruotos veikos, dėl kurių sprendimai priimti ataskaitiniu laikotarpiu. BK 189¹ ir 216 str. Kai B + C = 0, reikšmė neskaičiuojama. Policijos sistemos bendras skaičius jau apima LKPB ir PD prie VRM. Rodiklio kodas: R-07-011-11-02-01-01.")
+        show_formula("A / (B + C) × 100", {
+            "A": "per trejus metus ištirtų atitinkamų veikų skaičius",
+            "B": "per trejus metus užregistruotų atitinkamų veikų skaičius",
+            "C": "ankstesniais laikotarpiais užregistruotų veikų, dėl kurių sprendimai priimti ataskaitiniu laikotarpiu, skaičius",
+        },
+            notes="BK 189¹ ir 216 str. Kai B + C = 0, reikšmė neskaičiuojama. Policijos sistemos bendras skaičius jau apima LKPB ir PD prie VRM. Rodiklio kodas: R-07-011-11-02-01-01.")
 

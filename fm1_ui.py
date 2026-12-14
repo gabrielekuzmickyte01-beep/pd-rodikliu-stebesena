@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Aps. VPK prižiūrimų savivaldybių teritorijų, kuriose mobiliųjų greičio matuoklių PoliScan FM1 faktinis kontrolės laikas proporcingas registruotų eismo įvykių pasiskirstymui, dalis"
@@ -79,5 +79,9 @@ def render():
     with st.expander(TABLE_TITLE):
         table=period[["territory","compliant","total","value","target","achievement"]].rename(columns={"territory":"Teritorija / įstaiga","compliant":"Kriterijų atitiko savivaldybių","total":"Iš viso savivaldybių","value":"Rodiklis (%)","target":"Siektina reikšmė (%)","achievement":"Įvykdymas nuo plano (%)"})
         show_table(table)
-        st.caption("Formulė: savivaldybių, kuriose faktinio kontrolės laiko nuokrypis nuo proporcingai eismo įvykiams apskaičiuoto kontrolės laiko yra didesnis nei −30 %, skaičius / visų prižiūrimų savivaldybių skaičius × 100. Policijos sistemos rodiklis skaičiuojamas pagal savivaldybių skaičių, ne pagal apskričių procentų vidurkį. Duomenys kaupiami nuo metų pradžios.")
+        show_formula("A / B × 100", {
+            "A": "savivaldybių, kuriose faktinio kontrolės laiko nuokrypis nuo proporcingai eismo įvykiams apskaičiuoto kontrolės laiko yra didesnis nei −30 %, skaičius",
+            "B": "visų prižiūrimų savivaldybių skaičius",
+        },
+            notes="Policijos sistemos rodiklis skaičiuojamas pagal savivaldybių skaičių, ne pagal apskričių procentų vidurkį. Duomenys kaupiami nuo metų pradžios.")
 

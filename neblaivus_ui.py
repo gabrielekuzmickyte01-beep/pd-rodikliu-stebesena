@@ -3,7 +3,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 from neblaivus_parser import validate, TOTAL, QUARTERS
 
@@ -92,5 +92,11 @@ def render():
         show_table(table.rename(columns={"Apskritis":"Teritorija / įstaiga", "Rodiklis":"Rodiklis (sk.)", "Siektina reikšmė":"Siektina reikšmė (sk.)",
                                          "A":"Išaiškinti KET pažeidimai (A)", "B":"Sukelti eismo įvykiai (B)",
                                          "C":"PD KPV išaiškinti pažeidimai (C)", "D":"Įvykiai su pradėta teisena ar tyrimu (D)"}), unit="sk.")
-        st.caption("Formulė: (A − (B − D) − C) / B. Kai B = 0, formulėje B pakeičiamas į 1.")
+        show_formula("(A − (B − D) − C) / B", {
+            "A": "atitinkamų išaiškintų KET pažeidimų skaičius",
+            "B": "neblaivių ar apsvaigusių vairuotojų sukeltų eismo įvykių skaičius",
+            "C": "PD KPV pareigūnų išaiškintų atitinkamų KET pažeidimų skaičius",
+            "D": "eismo įvykių, dėl kurių pradėta atitinkama administracinė teisena arba ikiteisminis tyrimas, skaičius",
+        },
+            notes="Kai B = 0, formulėje B pakeičiamas į 1.")
 

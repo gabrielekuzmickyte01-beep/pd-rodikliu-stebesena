@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -115,5 +115,9 @@ def render():
         table = table.rename(columns={"territory": "Teritorija / įstaiga", "investigated_year_1": "Ištirta pirmaisiais metais", "investigated_year_2": "Ištirta antraisiais metais", "investigated_current": "Ištirta einamaisiais metais", "registered_year_1": "Užregistruota pirmaisiais metais", "registered_year_2": "Užregistruota antraisiais metais", "registered_current": "Užregistruota einamaisiais metais", "investigated_3y": "Ištirta per 3 metus", "registered_3y": "Užregistruota per 3 metus", "value": "Rodiklis (%)"})
         table["Siektina reikšmė (%)"] = target("drugs_3y",year)
         show_table(table)
-        st.caption("Formulė: (per paskutinius 3 metus ištirta / per paskutinius 3 metus užregistruota) × 100. Pirmieji du metai – pilni kalendoriniai metai; einamieji metai – iki pasirinkto mėnesio pabaigos. BK 260, 260¹ ir 261 str.")
+        show_formula("A / B × 100", {
+            "A": "per paskutinius 3 metus ištirtų atitinkamų nusikaltimų skaičius",
+            "B": "per paskutinius 3 metus užregistruotų atitinkamų nusikaltimų skaičius",
+        },
+            notes="Pirmieji du metai – pilni kalendoriniai metai; einamieji metai – iki pasirinkto mėnesio pabaigos. BK 260, 260¹ ir 261 str.")
 

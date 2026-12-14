@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import comparison_plan, history_plan, plan_caption, target
@@ -150,8 +150,9 @@ def render():
         table = table.rename(columns={"territory": "Teritorija / įstaiga", "previous_total": "Ankstesnių metų skaičius", "current_total": "Einamųjų metų skaičius", "growth_percent": "Pokytis (%)"})
         table["Siektina reikšmė (%)"] = target("growth",year)
         show_table(table)
-        st.caption("Formulė: (einamųjų metų skaičius – ankstesnių metų skaičius) / "
-                   "ankstesnių metų skaičius × 100. BK 260, 260¹ ir 261 str. "
-                   "Duomenys kaupiamieji nuo sausio. Kai ankstesnių metų skaičius lygus nuliui, "
-                   "procentinis pokytis neskaičiuojamas. Bendras Policijos sistemos rodiklis jau apima LKPB ir PD prie VRM. Rodiklio kodas: R-07-011-11-02-01-06.")
+        show_formula("(A − B) / B × 100", {
+            "A": "einamaisiais metais užregistruotų atitinkamų nusikaltimų skaičius",
+            "B": "ankstesnių metų atitinkamo laikotarpio užregistruotų nusikaltimų skaičius",
+        },
+            notes="BK 260, 260¹ ir 261 str. Duomenys kaupiamieji nuo sausio. Kai B = 0, procentinis pokytis neskaičiuojamas. Bendras Policijos sistemos rodiklis jau apima LKPB ir PD prie VRM. Rodiklio kodas: R-07-011-11-02-01-06.")
 

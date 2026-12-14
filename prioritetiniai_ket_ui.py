@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, year_color, RED, TABLE_TITLE, HISTORY_LABEL)
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, year_color, RED, TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Išaiškinta prioritetinių KET pažeidimų, ne mažiau kaip, sk."
 CSV = Path(__file__).resolve().parent / "prioritetiniu_ket_pazeidimu_rodiklis.csv"
@@ -162,5 +162,8 @@ def render():
     with st.expander(TABLE_TITLE):
         table = period_table(period)
         show_table(table, unit="sk.", decimals=0)
-        st.caption("Formulė: X = A, kur A – ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius. Individualus metinis VPK planas.")
+        show_formula("A", {
+            "A": "ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius",
+        },
+            notes="Individualus metinis VPK planas.")
 

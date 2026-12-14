@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 CSV = Path(__file__).resolve().parent / "reagavimas_ab.csv"
@@ -120,5 +120,9 @@ def render(category):
     with st.expander(TABLE_TITLE):
         table = period[["territory","on_time","total_events","value","target"]].sort_values("territory").rename(columns={"territory": "Teritorija / įstaiga", "on_time": "Laiku reaguota", "total_events": "Visi įvykiai", "value": "Rodiklis (%)", "target": "Siektina reikšmė (%)"})
         show_table(table)
-        st.caption("Formulė: laiku reaguota / visi kategorijos įvykiai × 100. A: iki 12 min. mieste, 25 min. kitose teritorijose. B: iki 20 min. mieste, 40 min. kitose teritorijose.")
+        show_formula("A / B × 100", {
+            "A": "atitinkamos kategorijos įvykių, į kuriuos reaguota per nustatytą laiką, skaičius",
+            "B": "visų atitinkamos kategorijos įvykių skaičius",
+        },
+            notes="A kategorija: iki 12 min. mieste, 25 min. kitose teritorijose. B kategorija: iki 20 min. mieste, 40 min. kitose teritorijose.")
 

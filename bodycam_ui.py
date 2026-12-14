@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Pranešimų, į kuriuos buvo reaguota, fiksavimas mobiliosiomis vaizdo stebėjimo priemonėmis, proc."
@@ -160,9 +160,9 @@ def render():
             st.caption(NOTE)
     with st.expander(TABLE_TITLE):
         show_table(period_table(period))
-        st.caption("Formulė: B / A × 100. A – PRĮR registruoti įvykiai, į kuriuos reaguota nuvykstant "
-                   "į įvykio vietą (pradėtas ikiteisminis tyrimas, IBPS patikslinimo medžiaga, "
-                   "administracinio nusižengimo teisena arba nustatytas SAA įvykio tipas). "
-                   "B – iš jų įvykiai, kurių vaizdo duomenys įkelti į centralizuotą vaizdo duomenų saugyklą. "
-                   "Policijos sistemos rodiklis skaičiuojamas iš apskričių VPK A ir B sumų. Duomenys atnaujinami kas pusmetį.")
+        show_formula("B / A × 100", {
+            "A": "PRĮR registruotų įvykių, į kuriuos reaguota nuvykstant į įvykio vietą (pradėtas ikiteisminis tyrimas, IBPS patikslinimo medžiaga, administracinio nusižengimo teisena arba nustatytas SAA įvykio tipas), skaičius",
+            "B": "iš jų įvykių, kurių vaizdo duomenys įkelti į centralizuotą vaizdo duomenų saugyklą, skaičius",
+        },
+            notes="Policijos sistemos rodiklis skaičiuojamas iš apskričių VPK A ir B sumų. Duomenys atnaujinami kas pusmetį.")
 

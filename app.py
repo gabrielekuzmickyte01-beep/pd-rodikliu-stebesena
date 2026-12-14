@@ -3,7 +3,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 from manual_status import status_text as manual_status_text
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
 from ird_plans import target, comparison_plan, history_plan, plan_caption
@@ -220,7 +220,16 @@ with st.expander(TABLE_TITLE):
     table["Siektina reikšmė"] = table["Teritorija / įstaiga"].map({territory_label(t):target(indicator,year,t) for t in period.territory})
     show_table(table, unit=unit)
     if is_duration:
-        st.caption("Formulė (bendras vidurkio skaičiavimo principas): į rodiklį įtrauktų tyrimų trukmių suma kalendorinėmis dienomis / į rodiklį įtrauktų tyrimų skaičius. Rodiklis yra įvedamasis ir svetainėje neperskaičiuojamas. Stulpelio „Nusikalstamų veikų skaičius“ tiksli metodinė apibrėžtis turi būti patvirtinta prieš oficialų naudojimą. Mažesnė tyrimo trukmė yra geresnė.")
+        show_formula("A / B", {
+            "A": "į rodiklį įtrauktų tyrimų trukmių suma kalendorinėmis dienomis",
+            "B": "į rodiklį įtrauktų tyrimų skaičius",
+        },
+            notes="Pateikiamas bendras vidurkio skaičiavimo principas. Rodiklis yra įvedamasis ir svetainėje neperskaičiuojamas. Stulpelio „Nusikalstamų veikų skaičius“ tiksli metodinė apibrėžtis turi būti patvirtinta prieš oficialų naudojimą. Mažesnė tyrimo trukmė yra geresnė.")
     else:
-        st.caption("Formulė: A / (B + C) × 100. A – ataskaitiniu laikotarpiu ištirtų veikų skaičius; B – ataskaitiniu laikotarpiu užregistruotų veikų skaičius; C – iki ataskaitinio laikotarpio užregistruotų veikų, dėl kurių ataskaitiniu laikotarpiu priimti numatyti proceso sprendimai, skaičius. Rodiklis gali viršyti 100 %.")
+        show_formula("A / (B + C) × 100", {
+            "A": "ataskaitiniu laikotarpiu ištirtų veikų skaičius",
+            "B": "ataskaitiniu laikotarpiu užregistruotų veikų skaičius",
+            "C": "iki ataskaitinio laikotarpio užregistruotų veikų, dėl kurių ataskaitiniu laikotarpiu priimti numatyti proceso sprendimai, skaičius",
+        },
+            notes="Rodiklis gali viršyti 100 %.")
 

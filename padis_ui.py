@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Sulaikytų ir priverstinai nuvežtų bei užregistruotų PADIS transporto priemonių, kurių statusas PADIS yra „Saugoma sandėlyje“, dalis"
@@ -74,7 +74,11 @@ def render():
     with st.expander(TABLE_TITLE):
         table=period[["territory","registered","total","value","target","achievement"]].rename(columns={"territory":"Teritorija / įstaiga","registered":"Tinkamai ir laiku perduota į PADIS","total":"Iš viso nuvežta TP","value":"Rodiklis (%)","target":"Siektina reikšmė (%)","achievement":"Įvykdymas nuo plano (%)"})
         show_table(table)
-        st.caption("Formulė: tinkamai ir laiku į PADIS perduotų transporto priemonių skaičius / visų sulaikytų ir priverstinai nuvežtų transporto priemonių skaičius × 100. Duomenys kaupiami nuo metų pradžios.")
+        show_formula("A / B × 100", {
+            "A": "tinkamai ir laiku į PADIS perduotų transporto priemonių skaičius",
+            "B": "visų sulaikytų ir priverstinai nuvežtų transporto priemonių skaičius",
+        },
+            notes="Duomenys kaupiami nuo metų pradžios.")
         sums=period[period.territory!=SYSTEM][["registered","total"]].sum()
         if system.registered!=sums.registered or system.total!=sums.total:
             st.caption("Policijos sistemos skaičiai nesutampa su apskričių VPK sumomis.")

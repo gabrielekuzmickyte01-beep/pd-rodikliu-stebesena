@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
-from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, YEAR_COLORS, year_color, ORANGE, RED,
+from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Policijos pareigūnų, atitinkančių fizinio pasirengimo ir papildomus reikalavimus, susijusius su fiziniais ir praktiniais gebėjimais eiti tam tikras pareigas, dalis"
@@ -181,5 +181,9 @@ def render():
             "Įstaiga": "Teritorija / įstaiga", "A": "Normatyvus išlaikė", "B": "Vertinami pareigūnai",
             "Rodiklis": "Rodiklis (%)", "Siektina reikšmė": "Siektina reikšmė (%)"})
         show_table(table)
-        st.caption("Formulė: A / B × 100. A – pareigūnai, išlaikę visus kontrolinius normatyvus; B – vertinamos užimtos pareigybės, neįskaitant vaiko priežiūros atostogose esančių pareigūnų. Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė.")
+        show_formula("A / B × 100", {
+            "A": "pareigūnų, išlaikiusių visus kontrolinius normatyvus, skaičius",
+            "B": "vertinamų užimtų pareigybių skaičius, neįskaitant vaiko priežiūros atostogose esančių pareigūnų",
+        },
+            notes="Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė.")
 

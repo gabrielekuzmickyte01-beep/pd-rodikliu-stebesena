@@ -268,6 +268,14 @@ def territory_label(value):
     return value + " VPK" if isinstance(value, str) and value.endswith(" aps.") else value
 
 
+def show_formula(expression, variables, *, notes=None):
+    """Render a consistent symbolic formula, variable key and methodological notes."""
+    st.caption(f"**Formulė: X = {expression}**")
+    st.caption("; ".join(f"{letter} – {description}" for letter, description in variables.items()) + ".")
+    if notes:
+        st.caption(notes)
+
+
 def show_table(table, *, unit="%", decimals=2):
     """Place comparable values first; retain all source columns and numeric CSV data."""
     table = table.copy()
