@@ -181,6 +181,5 @@ def render():
             "Įstaiga": "Teritorija / įstaiga", "A": "Normatyvus išlaikė", "B": "Vertinami pareigūnai",
             "Rodiklis": "Rodiklis (%)", "Siektina reikšmė": "Siektina reikšmė (%)"})
         show_table(table)
-        st.caption("Šaltiniai: koordinatorių duomenys, PD ŽIV / LPM duomenys ir PD metinė ataskaita. Pirminės reikšmės ir patvirtinimo pagrindai išsaugoti CSV.")
-        st.caption("Rodiklis = A / B × 100. A – pareigūnai, išlaikę visus kontrolinius normatyvus; B – vertinamos užimtos pareigybės, neįskaitant vaiko priežiūros atostogose esančių pareigūnų. Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė, o pradinė išsaugota pradiniame CSV.")
+        st.caption("Formulė: A / B × 100. A – pareigūnai, išlaikę visus kontrolinius normatyvus; B – vertinamos užimtos pareigybės, neįskaitant vaiko priežiūros atostogose esančių pareigūnų. Trūkstamos reikšmės nėra nuliai. Patvirtintų neatitikimų atveju rodoma perskaičiuota reikšmė.")
 

@@ -162,5 +162,5 @@ def render():
     with st.expander(TABLE_TITLE):
         table = period_table(period)
         show_table(table, unit="sk.", decimals=0)
-        st.caption("Rodiklis – ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius. Individualus metinis VPK planas.")
+        st.caption("Formulė: X = A, kur A – ataskaitiniu laikotarpiu išaiškintų prioritetinių KET pažeidimų skaičius. Individualus metinis VPK planas.")
 

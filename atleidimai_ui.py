@@ -156,6 +156,6 @@ def render():
             columns={"territory": "Teritorija / įstaiga", "voluntary": "Savanoriškai atleista",
                      "total": "Iš viso atleista", "value": "Rodiklis (%)", "target": "Siektina reikšmė (%)", "achievement": "Įvykdymas nuo plano (%)"})
         show_table(table)
-        st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Šaltinis: POLIS PP. Kuo mažesnė reikšmė, tuo geriau: plano riba – ne daugiau kaip 67 %.")
+        st.caption("Formulė: savanoriškai atleistų pareigūnų skaičius / visų atleistų pareigūnų skaičius × 100. Savanoriški pagrindai: paties prašymu, šalių susitarimu, išėjimas į pareigūnų ir karių valstybinę pensiją ir perkėlimas į kitą įstaigą. Kuo mažesnė reikšmė, tuo geriau: plano riba – ne daugiau kaip 67 %.")
         st.caption("Jeigu ataskaitiniu laikotarpiu nebuvo atleista nė vieno pareigūno, rodiklio reikšmė neskaičiuojama.")
 

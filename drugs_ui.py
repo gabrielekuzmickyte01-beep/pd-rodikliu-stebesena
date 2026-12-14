@@ -169,8 +169,8 @@ def render():
         table = table.rename(columns={"territory": "Teritorija / įstaiga", "previous_total": "Ankstesnių metų skaičius", "current_total": "Einamųjų metų skaičius", "growth_percent": "Pokytis (%)"})
         table["Siektina reikšmė (%)"] = target("growth",year)
         show_table(table)
-        st.caption("R-07-011-11-02-01-06. Formulė: (einamųjų metų skaičius – ankstesnių metų skaičius) / "
-                   "ankstesnių metų skaičius × 100. BK 260, BK 260¹, BK 261 str.; EK-ITĮ 12 psl. "
+        st.caption("Formulė: (einamųjų metų skaičius – ankstesnių metų skaičius) / "
+                   "ankstesnių metų skaičius × 100. BK 260, 260¹ ir 261 str. "
                    "Duomenys kaupiamieji nuo sausio. Kai ankstesnių metų skaičius lygus nuliui, "
-                   "procentinis pokytis neskaičiuojamas. Policijos sistemos rodiklis iš IRD „Polic. įstaigos“ jau apima LKPB ir PD prie VRM.")
+                   "procentinis pokytis neskaičiuojamas. Bendras Policijos sistemos rodiklis jau apima LKPB ir PD prie VRM. Rodiklio kodas: R-07-011-11-02-01-06.")
 

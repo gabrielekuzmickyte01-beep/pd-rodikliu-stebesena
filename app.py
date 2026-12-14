@@ -221,8 +221,7 @@ with st.expander(TABLE_TITLE):
     table["Siektina reikšmė"] = table["Teritorija / įstaiga"].map({territory_label(t):target(indicator,year,t) for t in period.territory})
     show_table(table, unit=unit)
     if is_duration:
-        st.caption("Tyrimo trukmė pateikiama kalendorinėmis dienomis. Ataskaitos stulpelio „nusikalstamų veikų skaičius“ tiksli metodinė apibrėžtis turi būti patvirtinta prieš oficialų naudojimą. LKPB reikšmė imama iš „Polic. įstaigos“ eilutės. Mažesnė tyrimo trukmė yra geresnė.")
+        st.caption("Formulė (bendras vidurkio skaičiavimo principas): į rodiklį įtrauktų tyrimų trukmių suma kalendorinėmis dienomis / į rodiklį įtrauktų tyrimų skaičius. Rodiklis yra įvedamasis ir svetainėje neperskaičiuojamas. Stulpelio „Nusikalstamų veikų skaičius“ tiksli metodinė apibrėžtis turi būti patvirtinta prieš oficialų naudojimą. Mažesnė tyrimo trukmė yra geresnė.")
     else:
-        st.caption("Procentiniai ištyrimo rodikliai gali viršyti 100 %; jų automatiškai neribojame.")
-    st.caption("Bendras Policijos sistemos rodiklis imamas iš IRD „Polic. įstaigos“ eilutės; įstaigų reikšmės prie jo papildomai nepridedamos.")
+        st.caption("Formulė: A / (B + C) × 100. A – ataskaitiniu laikotarpiu ištirtų veikų skaičius; B – ataskaitiniu laikotarpiu užregistruotų veikų skaičius; C – iki ataskaitinio laikotarpio užregistruotų veikų, dėl kurių ataskaitiniu laikotarpiu priimti numatyti proceso sprendimai, skaičius. Rodiklis gali viršyti 100 %.")
 

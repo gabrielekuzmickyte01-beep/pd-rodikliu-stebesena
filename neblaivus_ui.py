@@ -92,5 +92,5 @@ def render():
         show_table(table.rename(columns={"Apskritis":"Teritorija / įstaiga", "Rodiklis":"Rodiklis (sk.)", "Siektina reikšmė":"Siektina reikšmė (sk.)",
                                          "A":"Išaiškinti KET pažeidimai (A)", "B":"Sukelti eismo įvykiai (B)",
                                          "C":"PD KPV išaiškinti pažeidimai (C)", "D":"Įvykiai su pradėta teisena ar tyrimu (D)"}), unit="sk.")
-        st.caption("Formulė: (A − (B − D) − C) / B. Kai B = 0, formulėje B pakeičiamas į 1. Šaltinis: istorinis monitoringas ir koordinatorių duomenys.")
+        st.caption("Formulė: (A − (B − D) − C) / B. Kai B = 0, formulėje B pakeičiamas į 1.")
 

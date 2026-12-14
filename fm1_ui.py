@@ -79,5 +79,5 @@ def render():
     with st.expander(TABLE_TITLE):
         table=period[["territory","compliant","total","value","target","achievement"]].rename(columns={"territory":"Teritorija / įstaiga","compliant":"Kriterijų atitiko savivaldybių","total":"Iš viso savivaldybių","value":"Rodiklis (%)","target":"Siektina reikšmė (%)","achievement":"Įvykdymas nuo plano (%)"})
         show_table(table)
-        st.caption("Rodiklis = savivaldybių, kuriose faktinio kontrolės laiko nuokrypis nuo proporcingai eismo įvykiams apskaičiuoto kontrolės laiko yra didesnis nei −30 %, skaičius / visų prižiūrimų savivaldybių skaičius × 100. Policijos sistemos rodiklis skaičiuojamas pagal savivaldybių skaičių, ne pagal apskričių procentų vidurkį. Duomenys kaupiami nuo metų pradžios.")
+        st.caption("Formulė: savivaldybių, kuriose faktinio kontrolės laiko nuokrypis nuo proporcingai eismo įvykiams apskaičiuoto kontrolės laiko yra didesnis nei −30 %, skaičius / visų prižiūrimų savivaldybių skaičius × 100. Policijos sistemos rodiklis skaičiuojamas pagal savivaldybių skaičių, ne pagal apskričių procentų vidurkį. Duomenys kaupiami nuo metų pradžios.")
 
