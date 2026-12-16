@@ -53,7 +53,7 @@ from bodycam_ui import INDICATOR as BODYCAM_INDICATOR, render as render_bodycam
 
 indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUGS_3Y_INDICATOR, ASSETS_3Y_INDICATOR] + list(RESPONSE_INDICATORS.values()) + [DISMISSALS_INDICATOR, NEBLAIVUS_INDICATOR, PADIS_INDICATOR, FM1_INDICATOR, FITNESS_INDICATOR, KET_INDICATOR, BODYCAM_INDICATOR]
 # Laikinai paslėpti rodikliai; jų kodas, duomenys ir atvaizdavimas paliekami.
-HIDDEN_INDICATORS = {PADIS_INDICATOR, FM1_INDICATOR, FITNESS_INDICATOR, KET_INDICATOR, BODYCAM_INDICATOR}
+HIDDEN_INDICATORS = {NEBLAIVUS_INDICATOR, PADIS_INDICATOR, FM1_INDICATOR, FITNESS_INDICATOR, KET_INDICATOR, BODYCAM_INDICATOR}
 indicators = [name for name in indicators if name not in HIDDEN_INDICATORS]
 indicator = st.selectbox("Stebimas rodiklis", indicators, index=indicators.index("Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis") if "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" in indicators else 0)
 
