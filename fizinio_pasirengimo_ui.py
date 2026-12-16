@@ -110,7 +110,7 @@ def reference(x, color, label, y):
     )
 
 def comparison(part):
-    bars = part[part["Įstaiga"] != SYSTEM].sort_values("Rodiklis")
+    bars = part[part["Įstaiga"] != SYSTEM].sort_values("Rodiklis", na_position="first")
     system = part[part["Įstaiga"] == SYSTEM]
     target = float(part["Siektina reikšmė"].iloc[0])
     fig = go.Figure(go.Bar(x=bars["Rodiklis"], y=bars["Įstaiga"], orientation="h",
@@ -174,7 +174,7 @@ def render():
     show_territory_summary(period, territory, territory_col="Įstaiga", value_col="Rodiklis",
                            plan_value=period["Siektina reikšmė"].iloc[0])
     st.subheader(COMPARISON_TITLE)
-    show_chart(comparison(period), comparison=True, system=not system.empty)
+    show_chart(comparison(period), comparison=True, targets=period["Siektina reikšmė"].iloc[0], system=not system.empty)
     st.subheader(f"Istorinė dinamika – {territory}")
     show_chart(history(d, territory))
     with st.expander(TABLE_TITLE):

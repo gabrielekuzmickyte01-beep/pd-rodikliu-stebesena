@@ -52,7 +52,7 @@ def render():
     national=float(system.value)
     show_territory_summary(period, territory)
     st.subheader(COMPARISON_TITLE)
-    bars=period[period.territory!=SYSTEM].sort_values("value")
+    bars=period[period.territory!=SYSTEM].sort_values("value", na_position="first")
     hover=("<b>%{y}</b><br>Rodiklio reikšmė: %{x:.2f} %<br>Tinkamai ir laiku perduota į PADIS: %{customdata[0]:.0f}<br>Iš viso nuvežta TP: %{customdata[1]:.0f}<br>Siektina reikšmė: %{customdata[2]:g} %<br>Įvykdymas nuo plano: %{customdata[3]:.2f} %<extra></extra>")
     fig=go.Figure(go.Bar(x=bars.value,y=bars.territory,orientation="h",customdata=bars[["registered","total","target","achievement"]].to_numpy(),hovertemplate=hover))
     for value,color,label,ypos in [(national,ORANGE,f"Policijos sistema: {national:.2f} %",1.14),(target,RED,f"Siektina reikšmė: {target:g} %",1.04)]:
@@ -60,7 +60,7 @@ def render():
         fig.add_annotation(x=value,y=ypos,xref="x",yref="paper",text=label,showarrow=False,xanchor="right",font_color=color)
     fig.update_layout(template="plotly_white",height=650,bargap=.18,showlegend=False,margin=dict(l=5,r=35,t=105,b=60),xaxis_title="Rodiklio reikšmė (proc.)",yaxis_title="")
     fig.update_xaxes(range=[0,105],dtick=10,ticksuffix=" %")
-    show_chart(fig, comparison=True)
+    show_chart(fig, comparison=True, targets=target)
     st.subheader(f"Istorinė dinamika – {territory}")
     trend=d[d.territory==territory].sort_values(["year","quarter"])
     chart=go.Figure()

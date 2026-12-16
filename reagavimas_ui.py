@@ -72,7 +72,7 @@ def render(category):
     show_territory_summary(period, territory)
 
     st.subheader(COMPARISON_TITLE)
-    bars = period.loc[period.territory != TOTAL].sort_values("value", ascending=True)
+    bars = period.loc[period.territory != TOTAL].sort_values("value", na_position="first", ascending=True)
     fig = go.Figure(go.Bar(
         x=bars.value, y=bars.territory, orientation="h",
         marker=dict(color=bars.value, colorscale="Greens", showscale=False),
@@ -91,7 +91,7 @@ def render(category):
                       yaxis=dict(title="", categoryorder="array", categoryarray=bars.territory.tolist()),
                       margin=dict(l=5,r=30,t=55,b=40))
     fig.update_xaxes(range=[0,105])
-    show_chart(fig, comparison=True)
+    show_chart(fig, comparison=True, targets=bars.target.to_numpy())
     delta_on_time = int(system.on_time) - int(bars.on_time.sum())
     delta_total = int(system.total_events) - int(bars.total_events.sum())
     if delta_on_time or delta_total:

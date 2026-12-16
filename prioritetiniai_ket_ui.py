@@ -157,7 +157,7 @@ def render():
     show_territory_summary(period, territory, territory_col="Įstaiga", value_col=VALUE,
                            plan_col=PLAN, unit="sk.", decimals=0)
     st.subheader(COMPARISON_TITLE)
-    show_chart(comparison(period), comparison=True, unit="sk.", decimals=0, system=False, individual=True)
+    show_chart(comparison(period), comparison=True, targets=period.sort_values(VALUE, ascending=False)[PLAN].to_numpy(), unit="sk.", decimals=0, system=False, individual=True)
     st.subheader(f"Istorinė dinamika – {territory}")
     show_chart(history(d, territory), unit="sk.", decimals=0, zero_origin=True)
     with st.expander(TABLE_TITLE):

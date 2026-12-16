@@ -111,8 +111,7 @@ def render():
         margin=dict(l=5, r=45, t=105, b=40),
     )
     fig.update_xaxes(range=[0, 105])
-    show_chart(fig, comparison=True, lower_is_better=True, gradient_split=LIMIT,
-               color_meaning="Žalia – plano riba neviršyta; raudona – viršyta.")
+    show_chart(fig, comparison=True, lower_is_better=True, targets=LIMIT)
 
     st.subheader(f"Istorinė dinamika – {territory}")
     trend = data[data.territory == territory].sort_values(["year", "quarter"])

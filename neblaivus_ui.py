@@ -44,7 +44,7 @@ def render():
     plan=float(period.loc[period.Apskritis==TOTAL,"Siektina reikšmė"].iloc[0])
     show_territory_summary(period, territory, territory_col="Apskritis", value_col="Rodiklis",
                            plan_col="Siektina reikšmė", display_name=label(territory), unit="sk.")
-    bars=period.loc[period.Apskritis!=TOTAL].sort_values("Rodiklis").copy()
+    bars=period.loc[period.Apskritis!=TOTAL].sort_values("Rodiklis", na_position="first").copy()
     st.subheader(COMPARISON_TITLE)
     fig=go.Figure(go.Bar(x=bars.Rodiklis,y=bars.Apskritis.map(label),orientation="h",
         marker=dict(color=bars.Rodiklis,colorscale="Greens",showscale=False),
@@ -60,7 +60,7 @@ def render():
         xaxis_title="Rodiklio reikšmė (sk.)",yaxis_title=None,margin=dict(l=15,r=45,t=105,b=50),
         hoverlabel=dict(bgcolor="white",font_size=13,font_color="#203550",align="left"))
     fig.update_xaxes(range=[min(0,bars.Rodiklis.min()*1.1),max(bars.Rodiklis.max(),plan,national)*1.12],gridcolor="#E5ECF6")
-    show_chart(fig, comparison=True, unit="sk.")
+    show_chart(fig, comparison=True, targets=bars["Siektina reikšmė"].to_numpy(), unit="sk.")
     st.subheader(f"Istorinė dinamika – {label(territory)}")
     trend=data[data.Apskritis==territory].sort_values(["Metai","Mėnuo"])
     chart=go.Figure()

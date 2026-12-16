@@ -172,7 +172,7 @@ show_territory_summary(period, territory, plan_value=target(indicator, year, ter
                        plan_missing="Individualūs VPK planai" if territory == "Visa Lietuva" and indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" else "Nenustatyta")
 
 st.subheader(COMPARISON_TITLE)
-counties = period.loc[period["territory"] != "Visa Lietuva"].sort_values("value", ascending=True, na_position="first").copy()
+counties = period.loc[period["territory"] != "Visa Lietuva"].sort_values("value", ascending=not is_duration, na_position="first").copy()
 if len(period.loc[period["territory"] != "Visa Lietuva"]) != 12:
     st.warning("Tikėtasi 10 apskričių VPK ir 2 papildomų įstaigų.")
 fig_bar = go.Figure()
@@ -195,11 +195,10 @@ fig_bar.update_layout(template="plotly_white", height=510, xaxis_title="Vidutin�
 fig_bar.update_xaxes(rangemode="tozero")
 comparison_plan(fig_bar, indicator, year, counties["territory"].tolist(), unit)
 show_chart(fig_bar, comparison=True, lower_is_better=is_duration,
-           gradient_split=target(indicator, year) if is_duration else None, unit=unit,
+           targets=[target(indicator, year, t) for t in counties["territory"]], unit=unit,
            plan=target(indicator, year) is not None or any(target(indicator, year, t) is not None for t in counties["territory"]),
            individual=indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis",
-           color_meaning=("Žalia – plano riba neviršyta; raudona – viršyta." if is_duration and target(indicator, year) is not None else
-                          "Bendras sistemos planas taip pat rodomas." if indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" and target(indicator, year) is not None else None))
+           color_meaning=("Bendras sistemos planas taip pat rodomas." if indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" and target(indicator, year) is not None else None))
 
 st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
 trend = subset[subset["territory"] == territory].sort_values(["year", "month"])

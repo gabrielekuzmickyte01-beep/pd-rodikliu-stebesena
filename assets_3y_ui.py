@@ -120,7 +120,7 @@ def render():
     )
     plot.update_xaxes(rangemode="tozero")
     comparison_plan(plot, "assets_3y", year, bars.territory.tolist())
-    show_chart(plot, comparison=True, system=pd.notna(total_value), plan=target("assets_3y", year) is not None)
+    show_chart(plot, comparison=True, targets=[target("assets_3y", year, t) for t in valid.territory], system=pd.notna(total_value), plan=target("assets_3y", year) is not None)
 
     st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
     trend = go.Figure()

@@ -105,6 +105,32 @@ def comparison_gradient(values, *, lower_is_better=False, split_at=None):
     return colors
 
 
+PLAN_TOLERANCE = 0.05
+PLAN_GREEN = [[0, "#C6E9CE"], [0.5, "#56B878"], [1, "#006633"]]
+PLAN_RED = [[0, "#FFCDCA"], [0.5, "#FF6661"], [1, "#E31B23"]]
+
+
+def plan_colors(values, targets, lower_is_better=False):
+    """Use the same relative deviation scale across agencies and indicators."""
+    actual = np.asarray(values, dtype=float)
+    goals = np.broadcast_to(np.asarray(targets, dtype=float), actual.shape)
+    valid = np.isfinite(actual) & np.isfinite(goals)
+    colors = ["#A2AAB4"] * len(actual)
+    gap = (actual - goals) if lower_is_better else (goals - actual)
+    limit = np.abs(goals) * PLAN_TOLERANCE
+    missed = (gap > limit) & ~np.isclose(gap, limit, rtol=1e-12, atol=1e-12)
+    # Continuous saturation, with half intensity 15% away from the boundary.
+    distance = np.abs(gap - limit)
+    scale = np.where(goals == 0, 1, np.abs(goals))
+    for mask, palette in ((valid & missed, PLAN_RED), (valid & ~missed, PLAN_GREEN)):
+        idx = np.flatnonzero(mask)
+        if len(idx):
+            scores = distance[idx] / (distance[idx] + 0.15 * scale[idx])
+            for i, color in zip(idx, sample_colorscale(palette, scores.tolist())):
+                colors[i] = color
+    return colors
+
+
 def _reference_text(label, unit, decimals):
     # Preserve the year and the actual reference amount; only format its label.
     label = re.sub(r"^Policijos sistemos:", "Policijos sistema:", label)
@@ -172,7 +198,7 @@ def _history_range(fig, *, zero_origin=False):
 
 def show_chart(fig, *, comparison=False, lower_is_better=False, gradient_split=None,
                unit="%", decimals=2, system=True, plan=True, individual=False,
-               color_meaning=None, zero_origin=False, axis_title=None):
+               color_meaning=None, zero_origin=False, axis_title=None, targets=None):
     """Apply shared chart styling and reference legend, without changing valid hover templates."""
     fig.update_layout(template="plotly_white", font=dict(size=14, color=FONT),
                       paper_bgcolor="white", plot_bgcolor="white", separators=", ",
@@ -181,13 +207,26 @@ def show_chart(fig, *, comparison=False, lower_is_better=False, gradient_split=N
     ticksuffix = f" {unit}" if unit == "%" else ""
     tickformat = ",.0f" if decimals == 0 else ",.2~f"
     if comparison:
+        zero_colors = {}
+        no_target = False
         for trace in fig.data:
             if trace.type == "bar":
-                trace.marker.color = comparison_gradient(trace.x, lower_is_better=lower_is_better,
-                                                         split_at=gradient_split)
+                if targets is None:
+                    trace.marker.color = comparison_gradient(trace.x, lower_is_better=lower_is_better,
+                                                             split_at=gradient_split)
+                else:
+                    colors = plan_colors(trace.x, targets, lower_is_better)
+                    trace.marker.color = colors
+                    no_target |= bool(np.any(~np.isfinite(np.asarray(targets, dtype=float))))
+                    zero_colors.update({y: c for x, y, c in zip(trace.x, trace.y, colors) if x == 0})
                 trace.marker.colorscale = None
                 trace.marker.showscale = False
         has_zero, has_missing = _mark_empty_bars(fig, unit)
+        if zero_colors:
+            for marker in fig.data:
+                if marker.type == "scatter" and marker.marker.symbol != "x" and marker.y is not None:
+                    if all(y in zero_colors for y in marker.y):
+                        marker.marker.color = [zero_colors[y] for y in marker.y]
         fig.update_layout(height=650, bargap=.18, showlegend=False,
                           margin=dict(l=15, r=60, t=115, b=65))
         # Keep reference labels inside the plotting area when a line is near an edge.
@@ -224,8 +263,15 @@ def show_chart(fig, *, comparison=False, lower_is_better=False, gradient_split=N
                          "Raudoni punktyrai – individualios VPK siektinos reikšmės.")
         if color_meaning:
             notes.append(color_meaning)
+        if targets is not None:
+            if plan:
+                notes.append("Žalia – planas pasiektas arba nuokrypis neviršija 5 % plano. Raudona – iki plano trūksta daugiau nei 5 %."
+                             if not lower_is_better else
+                             "Žalia – plano riba neviršyta arba viršyta iki 5 %. Raudona – riba viršyta daugiau nei 5 %.")
+            if no_target:
+                notes.append("Pilka – planas nenustatytas.")
         if has_zero:
-            notes.append("Žalias taškas – 0.")
+            notes.append("Taškas – 0." if targets is not None else "Žalias taškas – 0.")
         if has_missing:
             notes.append("Pilkas kryželis – reikšmė nepateikta arba neskaičiuojama.")
         if notes:

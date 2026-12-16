@@ -87,7 +87,7 @@ def render():
         figure.add_vline(x=national, line_dash="dash", line_color=ORANGE, annotation_text=f"Policijos sistemos: {national:.2f} %")
     figure.update_layout(template="plotly_white", height=570, xaxis_title="Per trejus metus ištirtų nusikaltimų dalis (%)", yaxis_title="", margin=dict(l=5, r=25, t=50, b=35), showlegend=False)
     comparison_plan(figure, "drugs_3y", year, comparison.territory.tolist())
-    show_chart(figure, comparison=True, system=pd.notna(national), plan=target("drugs_3y", year) is not None)
+    show_chart(figure, comparison=True, targets=[target("drugs_3y", year, t) for t in comparison.territory], system=pd.notna(national), plan=target("drugs_3y", year) is not None)
 
     st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
     trend = go.Figure()

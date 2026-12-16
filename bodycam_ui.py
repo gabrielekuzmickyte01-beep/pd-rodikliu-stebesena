@@ -69,7 +69,7 @@ def hover(axis):
 
 
 def comparison(period):
-    bars = period[period["Įstaiga"] != TOTAL].sort_values("Rodiklis", ascending=True)
+    bars = period[period["Įstaiga"] != TOTAL].sort_values("Rodiklis", na_position="first", ascending=True)
     system = period.loc[period["Įstaiga"] == TOTAL, "Rodiklis"].iloc[0]
     plan = period[PLAN].iloc[0]
     fig = go.Figure(go.Bar(
@@ -151,7 +151,7 @@ def render():
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
     show_territory_summary(period, territory, territory_col="Įstaiga", value_col="Rodiklis", plan_col=PLAN)
     st.subheader(COMPARISON_TITLE)
-    show_chart(comparison(period), comparison=True)
+    show_chart(comparison(period), comparison=True, targets=period[PLAN].iloc[0])
     if year == 2024 and quarter == 2:
         st.caption(NOTE)
     st.subheader(f"Istorinė dinamika – {territory}")
