@@ -17,6 +17,8 @@ TOTALS = {"Visa Lietuva","Policijos sistemos"}
 def target(indicator, year, territory="Visa Lietuva"):
     year = int(year)
     if indicator == SERIOUS and year in (2024,2025,2026):
+        if territory == "LKPB":
+            return 78
         return (78 if year in (2024,2025) else None) if territory in TOTALS else COUNTY.get(territory)
     return ANNUAL.get(indicator,{}).get(year)
 
@@ -53,6 +55,6 @@ def history_plan(fig, indicator, years, territory, unit="%"):
 
 def plan_caption(indicator,year):
     if indicator == SERIOUS:
-        return "Raudoni punktyrai – individualūs apskričių VPK planai; bendras planas rodomas tik tais metais, kai nustatytas."
+        return "Raudoni punktyrai – individualūs apskričių VPK ir LKPB planai; bendras planas rodomas tik tais metais, kai nustatytas."
     p=target(indicator,year)
     return f"Raudonas punktyras – {year} m. planas." if p is not None else f"{year} m. šio rodiklio planas nenustatytas."
