@@ -82,7 +82,7 @@ def render():
     show_territory_summary(period, territory, lower_is_better=True)
 
     st.subheader(COMPARISON_TITLE)
-    bars = period.loc[period.territory != TOTAL].sort_values(["value", "territory"], ascending=[True, True], na_position="first").copy()
+    bars = period.loc[period.territory != TOTAL].sort_values(["value", "territory"], ascending=[True, True], na_position="last").copy()
     fig = go.Figure(go.Bar(
         x=bars.value, y=bars.territory, orientation="h",
         customdata=bars[["voluntary", "total", "target", "achievement"]].to_numpy(),
@@ -107,7 +107,7 @@ def render():
     fig.update_layout(
         template="plotly_white", height=680, showlegend=False,
         xaxis_title="Savanoriškai atleistų pareigūnų dalis (%)",
-        yaxis=dict(title="", categoryorder="array", categoryarray=bars.territory.tolist()),
+        yaxis=dict(title="", categoryorder="array", categoryarray=bars.territory.tolist(), autorange="reversed"),
         margin=dict(l=5, r=45, t=105, b=40),
     )
     fig.update_xaxes(range=[0, 105])
