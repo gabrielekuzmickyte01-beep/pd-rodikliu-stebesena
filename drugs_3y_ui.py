@@ -5,6 +5,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from menu_options import sorted_agencies
 from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
@@ -62,7 +63,7 @@ def render():
         months = sorted(data.loc[data.year == year, "month"].unique(), reverse=True)
         month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m], key="sixth_month")
     with c_territory:
-        territories = [TOTAL] + sorted(t for t in data.territory.unique() if t != TOTAL)
+        territories = sorted_agencies(data.territory.unique(), total=TOTAL, label=territory_label)
         territory = st.selectbox(HISTORY_LABEL, territories, key="sixth_territory", format_func=territory_label)
 
     period = data[(data.year == year) & (data.month == month)]

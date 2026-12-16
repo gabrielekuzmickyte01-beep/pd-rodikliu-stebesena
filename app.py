@@ -2,6 +2,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from menu_options import sorted_agencies
 from manual_status import status_text as manual_status_text
 from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
@@ -155,7 +156,7 @@ with col_month:
     months = sorted(subset.loc[subset["year"] == year, "month"].unique().tolist(), reverse=True)
     month = st.selectbox("Laikotarpio pabaiga", months, format_func=lambda m: MONTHS[m])
 with c_territory:
-    territories = ["Visa Lietuva"] + sorted([t for t in subset["territory"].unique() if t != "Visa Lietuva"])
+    territories = sorted_agencies(subset["territory"].unique(), total="Visa Lietuva", label=territory_label)
     territory = st.selectbox(HISTORY_LABEL, territories, format_func=territory_label, key=f"core_territory_{indicator}")
 
 period = subset[(subset["year"] == year) & (subset["month"] == month)]

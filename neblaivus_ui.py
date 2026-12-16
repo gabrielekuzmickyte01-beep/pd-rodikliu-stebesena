@@ -3,6 +3,7 @@ from pathlib import Path
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from menu_options import sorted_agencies, month_label
 from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 from neblaivus_parser import validate, TOTAL, QUARTERS
@@ -35,9 +36,9 @@ def render():
     with c1:
         year=st.selectbox("Metai",sorted(data.Metai.unique(),reverse=True),key="neb_year")
     with c2:
-        month=st.selectbox("Laikotarpio pabaiga",sorted(data.loc[data.Metai==year,"Mėnuo"].unique(),reverse=True),format_func=lambda m:QUARTERS[m],key="neb_month")
+        month=st.selectbox("Laikotarpio pabaiga",sorted(data.loc[data.Metai==year,"Mėnuo"].unique(),reverse=True),format_func=month_label,key="neb_month")
     with c_territory:
-        territory=st.selectbox(HISTORY_LABEL,[TOTAL]+sorted(set(data.Apskritis)-{TOTAL}),format_func=label,key="neb_territory")
+        territory=st.selectbox(HISTORY_LABEL,sorted_agencies(data.Apskritis.unique(), total=TOTAL, label=label),format_func=label,key="neb_territory")
     period=data[(data.Metai==year)&(data["Mėnuo"]==month)]
     national=float(period.loc[period.Apskritis==TOTAL,"Rodiklis"].iloc[0])
     plan=float(period.loc[period.Apskritis==TOTAL,"Siektina reikšmė"].iloc[0])

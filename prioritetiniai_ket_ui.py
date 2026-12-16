@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from menu_options import sorted_agencies, quarter_end_month_label
 from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, year_color, RED, TABLE_TITLE, HISTORY_LABEL)
 
 INDICATOR = "Išaiškinta prioritetinių KET pažeidimų, ne mažiau kaip, sk."
@@ -148,9 +149,9 @@ def render():
         year = st.selectbox("Metai", sorted(d["Metai"].unique(), reverse=True), key="ket_year")
     with cq:
         quarters = sorted(d.loc[d["Metai"] == year, "Ketvirtis"].unique(), reverse=True)
-        quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key="ket_quarter")
+        quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=quarter_end_month_label, key="ket_quarter")
     with c_territory:
-        agencies = sorted(d["Įstaiga"].unique())
+        agencies = sorted_agencies(d["Įstaiga"].unique())
         territory = st.selectbox(HISTORY_LABEL, agencies, key="ket_territory")
     period = d[(d["Metai"] == year) & (d["Ketvirtis"] == quarter)]
     show_territory_summary(period, territory, territory_col="Įstaiga", value_col=VALUE,

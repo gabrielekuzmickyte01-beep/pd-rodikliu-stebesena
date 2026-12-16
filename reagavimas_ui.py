@@ -4,6 +4,7 @@ import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
+from menu_options import sorted_agencies, quarter_end_month_label
 from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL)
 
@@ -61,9 +62,9 @@ def render(category):
         year = st.selectbox("Metai", sorted(segment.year.unique(), reverse=True), key=f"response_{category}_year")
     with cq:
         quarters = sorted(segment.loc[segment.year == year,"quarter"].unique(), reverse=True)
-        quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=lambda q: QUARTERS[q], key=f"response_{category}_quarter")
+        quarter = st.selectbox("Laikotarpio pabaiga", quarters, format_func=quarter_end_month_label, key=f"response_{category}_quarter")
     with c_territory:
-        territories = [TOTAL] + sorted(t for t in segment.territory.unique() if t != TOTAL)
+        territories = sorted_agencies(segment.territory.unique(), total=TOTAL)
         territory = st.selectbox(HISTORY_LABEL, territories, key=f"response_{category}_territory")
     period = segment[(segment.year == year) & (segment.quarter == quarter)]
     system = period.loc[period.territory == TOTAL].iloc[0]
