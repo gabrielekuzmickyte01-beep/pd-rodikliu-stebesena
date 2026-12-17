@@ -18,7 +18,7 @@ def target(indicator, year, territory="Visa Lietuva"):
     year = int(year)
     if indicator == SERIOUS and year in (2024,2025,2026):
         if territory == "LKPB":
-            return 78
+            return 38
         return (78 if year in (2024,2025) else None) if territory in TOTALS else COUNTY.get(territory)
     return ANNUAL.get(indicator,{}).get(year)
 
