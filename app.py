@@ -7,7 +7,7 @@ from manual_status import status_text as manual_status_text
 from indicator_style import (show_territory_summary, COMPARISON_TITLE, show_chart, show_table, show_formula, YEAR_COLORS, year_color, ORANGE, RED,
                              TABLE_TITLE, HISTORY_LABEL, territory_label)
 
-from ird_plans import target, comparison_plan, history_plan, plan_caption
+from ird_plans import SERIOUS, target, comparison_plan, history_plan, plan_caption
 
 st.set_page_config(page_title="Policijos veiklos rodiklių stebėsena", page_icon="📊", layout="wide")
 
@@ -55,7 +55,7 @@ indicators = df["indicator"].drop_duplicates().tolist() + [DRUGS_INDICATOR, DRUG
 # Laikinai paslėpti rodikliai; jų kodas, duomenys ir atvaizdavimas paliekami.
 HIDDEN_INDICATORS = {NEBLAIVUS_INDICATOR, PADIS_INDICATOR, FM1_INDICATOR, FITNESS_INDICATOR, KET_INDICATOR, BODYCAM_INDICATOR}
 indicators = [name for name in indicators if name not in HIDDEN_INDICATORS]
-indicator = st.selectbox("Stebimas rodiklis", indicators, index=indicators.index("Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis") if "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" in indicators else 0)
+indicator = st.selectbox("Stebimas rodiklis", indicators, index=indicators.index(SERIOUS) if SERIOUS in indicators else 0)
 
 st.subheader(indicator)
 
@@ -169,7 +169,7 @@ is_duration = country.iloc[0]["unit"] == "dienos"
 unit = "d." if is_duration else "%"
 show_territory_summary(period, territory, plan_value=target(indicator, year, territory),
                        unit=unit, lower_is_better=is_duration,
-                       plan_missing="Individualūs VPK planai" if territory == "Visa Lietuva" and indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" else "Nenustatyta")
+                       plan_missing="Individualūs VPK planai" if territory == "Visa Lietuva" and indicator == SERIOUS else "Nenustatyta")
 
 st.subheader(COMPARISON_TITLE)
 counties = period.loc[period["territory"] != "Visa Lietuva"].sort_values("value", ascending=not is_duration, na_position="first").copy()
@@ -197,8 +197,8 @@ comparison_plan(fig_bar, indicator, year, counties["territory"].tolist(), unit)
 show_chart(fig_bar, comparison=True, lower_is_better=is_duration,
            targets=[target(indicator, year, t) for t in counties["territory"]], unit=unit,
            plan=target(indicator, year) is not None or any(target(indicator, year, t) is not None for t in counties["territory"]),
-           individual=indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis",
-           color_meaning=("Bendras sistemos planas taip pat rodomas." if indicator == "Policijos ištirtų sunkių ir labai sunkių nusikaltimų dalis" and target(indicator, year) is not None else None))
+           individual=indicator == SERIOUS,
+           color_meaning=("Bendras sistemos planas taip pat rodomas." if indicator == SERIOUS and target(indicator, year) is not None else None))
 
 st.subheader(f"Istorinė dinamika – {territory_label(territory)}")
 trend = subset[subset["territory"] == territory].sort_values(["year", "month"])
