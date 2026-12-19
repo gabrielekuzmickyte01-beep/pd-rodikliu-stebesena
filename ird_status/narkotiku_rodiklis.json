@@ -1,8 +1,8 @@
 {
   "dataset": "narkotiku_rodiklis.csv",
   "sha256": "a14babafef8b5a03c60de558d6135a057f5ef1fcd76bd9cea9440683243745d1",
-  "last_successful_run_utc": "2026-12-18T11:33:28.264334+00:00",
-  "run_id": "50286580136",
+  "last_successful_run_utc": "2026-12-19T10:57:29.664385+00:00",
+  "run_id": "50478905198",
   "indicators": {
     "narkotiku_rodiklis.csv": {
       "latest_period": "2026-11",
