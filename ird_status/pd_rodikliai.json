@@ -1,8 +1,8 @@
 {
   "dataset": "pd_rodikliai.csv",
   "sha256": "34e71ec63e201abb4214978fd09e5717f4695443cb3ab3cb303467f89f29c694",
-  "last_successful_run_utc": "2026-12-25T12:08:44.580534+00:00",
-  "run_id": "51782595676",
+  "last_successful_run_utc": "2026-12-26T11:38:56.867729+00:00",
+  "run_id": "51942210212",
   "indicators": {
     "Ištirtų nusikalstamų veikų, padarytų elektroninėje erdvėje, dalis": {
       "latest_period": "2026-11",
